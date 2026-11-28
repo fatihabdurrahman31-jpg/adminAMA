@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AMA-BUDDY Admin Monitor — Audit Kualitas &amp; Pantauan 72 Duta</title>
+<title>AMA-BUDDY Admin Monitor — Audit Kualitas &amp; Pantauan AMA Batch 8 (87 Duta)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -462,7 +462,7 @@ body.admin-locked > .modal-backdrop {
     <button type="button" class="btn" id="btnRefreshCloud">🔄 Tarik Data Live Supabase</button>
     <button type="button" class="btn btn-primary" id="btnPushToSheet">📤 Dorong Semua ke Spreadsheet Master</button>
     <button type="button" class="btn btn-ok" id="btnExportPsychCsv">📊 Unduh CSV Psikometri (47 Butir)</button>
-    <button type="button" class="btn" id="btnExportCleanCsv">⬇️ Unduh CSV Poin 72 Duta</button>
+    <button type="button" class="btn" id="btnExportCleanCsv">⬇️ Unduh CSV Poin Batch Aktif</button>
   </div>
 </header>
 
@@ -476,7 +476,7 @@ body.admin-locked > .modal-backdrop {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">👥 Total Duta Terkunci Email</div>
-      <div class="kpi-val mono" id="kpiRosterCount">72 / 72</div>
+      <div class="kpi-val mono" id="kpiRosterCount">87 / 87</div>
       <div class="kpi-sub">1 Email Resmi = 1 Nama Duta Batch 7</div>
     </div>
     <div class="kpi-card">
@@ -495,11 +495,11 @@ body.admin-locked > .modal-backdrop {
   <nav class="nav-tabs" role="tablist">
     <button type="button" class="nav-tab active" data-tab="graduation">
       <span>Rekap Nilai Final &amp; Ekspor Spreadsheet</span>
-      <span class="tab-count mono" id="tabBadgeGrad">72</span>
+      <span class="tab-count mono" id="tabBadgeGrad">87</span>
     </button>
     <button type="button" class="nav-tab" data-tab="accounts">
       <span>Pantau Akun &amp; Foto Profil</span>
-      <span class="tab-count mono" id="tabBadgeAccounts">72</span>
+      <span class="tab-count mono" id="tabBadgeAccounts">87</span>
     </button>
         <button type="button" class="nav-tab" data-tab="batchmgr">
       <span>Kelola Batch 8 &amp; Alumni Batch 7</span>
@@ -551,9 +551,9 @@ body.admin-locked > .modal-backdrop {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="gradBatchFilter" style="padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:12.5px;background:#fff;">
-            <option value="7">Batch 7 (Graduation)</option>
-            <option value="8">Batch 8 (Baru)</option>
-            <option value="ALL">Semua Batch</option>
+            <option value="8" selected>Batch 8 — Aktif (87 Duta)</option>
+            <option value="7">Batch 7 — Alumni / Graduation (72 Duta)</option>
+            <option value="ALL">Semua Batch (B7 &amp; B8)</option>
           </select>
           <button type="button" class="btn btn-primary" id="btnCopyReadySheet">Salin Siap Paste ke Google Sheets (Ctrl+V)</button>
           <button type="button" class="btn" id="btnExportFinalCsv">Unduh CSV Final (.csv)</button>
@@ -606,6 +606,8 @@ body.admin-locked > .modal-backdrop {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <select id="accBatchFilter" style="padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;font-weight:700;background:#fff;">
+            <option value="8" selected>Batch 8 — Aktif (87 Duta)</option>
+            <option value="7">Batch 7 — Alumni (72 Duta)</option>
             <option value="ALL">Semua Batch</option>
             <option value="7">Batch 7</option>
             <option value="8">Batch 8</option>
@@ -716,6 +718,8 @@ body.admin-locked > .modal-backdrop {
           <p>Ubah status Aktif, Alumni (Gratis), atau Alumni Pro (SoulCheck Aktif) per Duta dalam 1 klik.</p>
         </div>
         <select id="batchDirFilter" style="padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;font-weight:700;">
+          <option value="8" selected>Batch 8 — Aktif (87 Duta)</option>
+          <option value="7">Batch 7 — Alumni (72 Duta)</option>
           <option value="ALL">Semua Batch (B7 &amp; B8)</option>
           <option value="8">Batch 8 Saja</option>
           <option value="7">Batch 7 Saja</option>
@@ -1998,7 +2002,7 @@ function buildFinalGraduationRows(batchFilterVal) {
 function renderGraduationAndBatchViews() {
   const q = ($('#adminSearchInput')?.value || '').trim().toLowerCase();
   const teamF = $('#adminTeamFilter')?.value || 'ALL';
-  const batchF = $('#gradBatchFilter')?.value || '7';
+  const batchF = $('#gradBatchFilter')?.value || '8';
 
   const rows = buildFinalGraduationRows(batchF);
   const visible = rows.filter(r => {
@@ -2093,7 +2097,7 @@ function renderGraduationAndBatchViews() {
     `;
   }
 
-  const dirF = $('#batchDirFilter')?.value || 'ALL';
+  const dirF = $('#batchDirFilter')?.value || '8';
   const dirRows = allR.filter(r => {
     if (dirF !== 'ALL' && String(r.batch_number) !== String(dirF)) return false;
     if (teamF !== 'ALL' && !String(r.team || '').toUpperCase().includes(teamF)) return false;
@@ -2184,7 +2188,7 @@ fetchAllLiveSupabaseData = async function() {
 
 // 1-Click Copy Ready-to-Paste TSV for Google Sheets (Ctrl+V directly into Spreadsheet!)
 $('#btnCopyReadySheet')?.addEventListener('click', async () => {
-  const batchF = $('#gradBatchFilter')?.value || '7';
+  const batchF = $('#gradBatchFilter')?.value || '8';
   const rows = buildFinalGraduationRows(batchF);
   const headers = [
     'No', 'AS_ID', 'Nama Lengkap', 'Divisi', 'Batch', 'Status', 'Kode Referral', 'Email',
@@ -2219,7 +2223,7 @@ $('#btnCopyReadySheet')?.addEventListener('click', async () => {
 
 // 1-Click Download Clean CSV Ready for Google Sheets / Excel
 $('#btnExportFinalCsv')?.addEventListener('click', () => {
-  const batchF = $('#gradBatchFilter')?.value || '7';
+  const batchF = $('#gradBatchFilter')?.value || '8';
   const rows = buildFinalGraduationRows(batchF);
   const headers = [
     'No', 'AS_ID', 'Nama Lengkap', 'Divisi', 'Batch', 'Status', 'Kode Referral', 'Email',
@@ -2619,7 +2623,7 @@ function renderAccountsPhotoGallery() {
   if (!grid) return;
   const q = ($('#adminSearchInput')?.value || '').trim().toLowerCase();
   const teamF = $('#adminTeamFilter')?.value || 'ALL';
-  const batchF = $('#accBatchFilter')?.value || 'ALL';
+  const batchF = $('#accBatchFilter')?.value || '8';
   const photoF = $('#accPhotoFilter')?.value || 'ALL';
 
   const allRows = buildFinalGraduationRows(batchF);
