@@ -1949,34 +1949,104 @@ function buildFinalGraduationRows(batchFilterVal) {
       return resolved ? normStr(resolved.name) === normNm : false;
     });
 
-    // Dedup accidental identical double-clicks & batasi Final Project MAKSIMAL 1x (+40) per Duta!
+    // ========================================================================
+    // ATURAN FINAL ANTI-GELEMBUNG (1 BUKTI = 1 KLAIM, ANTI RE-SUBMIT 16 NOV)
+    // ========================================================================
+    const baBatchNum = Number(ba.batch_number || (String(ba.code || '').startsWith('AMA8') ? 8 : 7));
+    const normProofUrl = (u) => {
+      let s = String(u || '').trim().toLowerCase();
+      if (!s) return '';
+      if (s.includes('instagram.com') || s.includes('tiktok.com') || s.includes('drive.google.com/file/d/') || s.includes('youtu')) {
+        s = s.split('?')[0].replace(/\/+$/, '');
+      }
+      return s;
+    };
+
+    // 1. Kumpulkan semua URL bukti milik Duta ini yang SUDAH dibayar di rekap 16 Nov (BASELINE_SUPERFORM) agar tidak dibayar 2x!
+    const baselineUrls = new Set();
+    if (baBatchNum === 7 && typeof BASELINE_SUPERFORM !== 'undefined') {
+      BASELINE_SUPERFORM.forEach(br => {
+        const resB = findOfficialBa(br.full_name || '');
+        if (normStr(br.full_name) === normNm || (resB && normStr(resB.name) === normNm)) {
+          const nu = normProofUrl(br.proof_link);
+          if (nu && !nu.includes('/drive/folders/')) baselineUrls.add(nu);
+        }
+      });
+    }
+
     const seen = new Set();
+    const seenSingleUrls = new Set();
     let addPts = 0;
     let addFpPts = 0;
+    let totalZoomPts = Number(ba.base_zoom_pts || 0);
+    let totalWajibPts = Number(ba.base_wajib_pts || 0);
     let hasCountedFp = Number(ba.base_final_project_pts || 0) >= 40;
+
     myNew.forEach(r => {
-      const k = `${String(r.submitted_at_raw || r.created_at || '').slice(0,16)}|${String(r.activity_title||'').toLowerCase()}|${String(r.proof_link||'').toLowerCase()}`;
+      const cleanUrl = normProofUrl(r.proof_link);
+      const cat = String(r.report_category || '').trim().toLowerCase();
+      const title = String(r.activity_title || '').trim().toLowerCase();
+
+      // Tolak link kosong atau link web AMA-BUDDY sendiri
+      if (!cleanUrl || !cleanUrl.startsWith('http') || cleanUrl.includes('ama-buddy-awaremind.vercel.app')) return;
+
+      // Cek apakah ini link file/post tunggal (IG, TikTok, Drive /file/d/, YouTube, Canva) — bukan folder Drive
+      const isSingleArtifactUrl = (
+        cleanUrl.includes('instagram.com') ||
+        cleanUrl.includes('tiktok.com') ||
+        cleanUrl.includes('drive.google.com/file/d/') ||
+        cleanUrl.includes('youtu') ||
+        cleanUrl.includes('canva.com')
+      );
+      const isReferral = cat.includes('referral') || (r.extra_meta && r.extra_meta.is_referral_claim);
+      const isFp = cat.includes('final project') || cat.includes('proyek akhir') || cat.includes('proyek kelompok');
+
+      // Tolak jika URL karya tunggal ini SUDAH pernah dihitung di Rekap 16 Nov!
+      if (isSingleArtifactUrl && !isFp && !isReferral && baselineUrls.has(cleanUrl)) return;
+
+      // Aturan resmi: 1 bukti postingan/file tunggal = MAKSIMAL 1 KLAIM (lintas semua kategori!)
+      if (isSingleArtifactUrl && !isReferral) {
+        if (seenSingleUrls.has(cleanUrl)) return;
+        seenSingleUrls.add(cleanUrl);
+      }
+
+      const k = `${cat}|${title}|${cleanUrl}`;
       if (seen.has(k)) return;
       seen.add(k);
-      const cat = String(r.report_category || '').toLowerCase();
-      const isFp = cat.includes('final project') || cat.includes('proyek akhir') || cat.includes('proyek kelompok');
+
       if (isFp) {
-        if (hasCountedFp) return; // Maksimal 1x Final Project (+40) per Duta
+        if (hasCountedFp) return; // Maksimal 1x Final Project (+40)
         hasCountedFp = true;
         addFpPts += 40;
         addPts += 40;
         return;
       }
+
       let pts = Number(r.points_awarded || 10);
-      if (cat.includes('zoom') && pts === 30) pts = 15;
+      if (cat.includes('zoom')) {
+        if (pts === 30) pts = 15;
+        if (baBatchNum === 7) {
+          if (totalZoomPts >= 30) return; // Maks 2 sesi Zoom wajib (30 poin)
+          pts = Math.min(pts, 30 - totalZoomPts);
+          totalZoomPts += pts;
+        }
+      } else if (cat.includes('wajib') || cat.includes('mandatory')) {
+        if (baBatchNum === 7) {
+          if (totalWajibPts >= 45) return; // Maks 3 Misi Wajib (45 poin)
+          pts = Math.min(pts, 45 - totalWajibPts);
+          totalWajibPts += pts;
+        }
+      }
       addPts += pts;
     });
 
-    const baBatchNum = Number(ba.batch_number || (String(ba.code || '').startsWith('AMA8') ? 8 : 7));
     const sbLbRow = liveLeaderboardMap.get(String(ba.code || '').trim()) || liveLeaderboardMap.get(normNm) || null;
     const baseTot = Number(ba.official_base_total || (sbLbRow ? sbLbRow.base_points_16nov : 0) || 0);
-    const sbAddedPts = sbLbRow ? Number(sbLbRow.added_points_after_16nov || 0) : 0;
-    if (sbAddedPts > addPts) addPts = sbAddedPts;
+    // HANYA pakai angka snapshot/view Supabase jika sedang offline (belum menarik live ama_superform_submissions)
+    if (!lastLiveSyncSucceeded && liveTrackerRecords.length <= 314 && sbLbRow) {
+      const sbAddedPts = Number(sbLbRow.added_points_after_16nov || 0);
+      if (sbAddedPts > addPts) addPts = sbAddedPts;
+    }
 
     const myPsych = (livePsychRecords || []).filter(p => p.as_id === ba.code || normStr(p.full_name) === normNm);
     const preRec = myPsych.find(p => String(p.assessment_type || '').toLowerCase() === 'pretest') || null;
