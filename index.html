@@ -443,7 +443,31 @@ body.admin-locked > .modal-backdrop {
 
 </style>
 </head>
-<body>
+<body class="admin-locked">
+
+<!-- V2.0b: Overlay Login Admin Supabase Auth (Terverifikasi DB is_ama_admin) -->
+<div id="adminLoginOverlay">
+  <div class="admin-lock-card">
+    <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4F46E5;">AwareMind Indonesia · Admin Panel</div>
+    <h2>Masuk Admin Monitor</h2>
+    <p>Gunakan akun Admin terdaftar di Supabase Auth (terverifikasi pada <strong>ama_admin_users</strong>) untuk membuka data rekap &amp; kontrol maintenance.</p>
+    <form id="adminLockForm" autocomplete="on">
+      <div style="margin-bottom:10px;">
+        <label for="adminLockEmailInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Email Admin</label>
+        <input type="email" id="adminLockEmailInput" placeholder="fatihabdurrahman31@gmail.com" autocomplete="username" required
+               style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="adminLockPasswordInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Password Akun Supabase</label>
+        <input type="password" id="adminLockPasswordInput" placeholder="Masukkan password akun Supabase" autocomplete="current-password" required
+               style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
+      </div>
+      <div id="adminLockError" style="min-height:18px;font-size:12.5px;font-weight:600;color:#dc2626;margin-bottom:10px;"></div>
+      <button type="submit" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#4F46E5;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;">Masuk Admin Panel</button>
+      <button type="button" id="btnAdminSendMagicLink" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;">Kirim Magic Link / OTP ke Email Admin</button>
+    </form>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="brand">
@@ -2699,26 +2723,8 @@ async function lockAdminPanelNow() {
   // Sisipkan input email & tombol Magic Link di overlay login bila belum ada
   const form = $('#adminLockForm');
   const pwInput = $('#adminLockPasswordInput');
-  if (form && pwInput && !$('#adminLockEmailInput')) {
-    const emailEl = document.createElement('input');
-    emailEl.type = 'email';
-    emailEl.id = 'adminLockEmailInput';
-    emailEl.placeholder = 'Email Admin Terdaftar (Supabase Auth)';
-    emailEl.autocomplete = 'username';
-    emailEl.required = true;
-    emailEl.style.cssText = pwInput.style.cssText || 'width:100%;padding:11px 14px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:14px;';
-    emailEl.style.marginBottom = '10px';
-    pwInput.parentNode.insertBefore(emailEl, pwInput);
-    pwInput.placeholder = 'Password Akun Admin Supabase';
-    pwInput.autocomplete = 'current-password';
-
-    const otpBtn = document.createElement('button');
-    otpBtn.type = 'button';
-    otpBtn.id = 'btnAdminSendMagicLink';
-    otpBtn.textContent = 'Kirim Magic Link / OTP ke Email Admin';
-    otpBtn.style.cssText = 'width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;';
-    form.appendChild(otpBtn);
-
+  const otpBtn = $('#btnAdminSendMagicLink');
+  if (otpBtn) {
     otpBtn.addEventListener('click', async () => {
       const em = String($('#adminLockEmailInput')?.value || '').trim().toLowerCase();
       if (!em || !em.includes('@')) {
