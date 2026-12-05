@@ -445,7 +445,7 @@ body.admin-locked > .modal-backdrop {
 </head>
 <body class="admin-locked">
 
-<!-- V2.0b: Overlay Login Admin Supabase Auth (Terverifikasi DB is_ama_admin) -->
+<!-- V2.1: Overlay Login Admin Supabase Auth (Terverifikasi DB is_ama_admin) -->
 <div id="adminLoginOverlay">
   <div class="admin-lock-card">
     <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4F46E5;">AwareMind Indonesia · Admin Panel</div>
@@ -1022,12 +1022,13 @@ function normStr(s) {
 function findOfficialBa(nameOrCode) {
   const q = normStr(nameOrCode);
   if (!q) return null;
-  return OFFICIAL_ROSTER.find(r =>
+  const pool = (typeof getMergedAllRoster === 'function') ? getMergedAllRoster() : OFFICIAL_ROSTER;
+  return pool.find(r =>
     normStr(r.name) === q ||
     normStr(r.referral_code) === q ||
     normStr(r.code) === q ||
     normStr(r.email) === q
-  ) || OFFICIAL_ROSTER.find(r => {
+  ) || pool.find(r => {
     const rn = normStr(r.name);
     if (!rn || rn.length < 4 || q.length < 4) return false;
     return rn.startsWith(q) || q.startsWith(rn);
@@ -1321,7 +1322,7 @@ function renderAllViews() {
     flagCountByBa[k] = (flagCountByBa[k] || 0) + 1;
   });
 
-  const filteredRoster = OFFICIAL_ROSTER.filter(r => {
+  const filteredRoster = getMergedAllRoster().filter(r => r.batch_number === 7).filter(r => {
     if (teamF !== 'ALL' && !String(r.team).toUpperCase().includes(teamF)) return false;
     if (q) {
       const hay = `${r.name} ${r.email} ${r.referral_code} ${r.code} ${r.team}`.toLowerCase();
@@ -1698,7 +1699,7 @@ $('#btnPushToSheet')?.addEventListener('click', async () => {
 // Export Clean CSV
 $('#btnExportCleanCsv')?.addEventListener('click', () => {
   const headers = ['AS_ID', 'Nama_Lengkap', 'Email_Terkunci', 'Divisi', 'Kode_Referral', 'Poin_Awal_Sheet', 'Poin_Tambahan_Baru', 'Total_Poin_Akhir', 'Nilai_Huruf', 'Predikat'];
-  const rows = OFFICIAL_ROSTER.map(r => {
+  const rows = getMergedAllRoster().filter(r => r.batch_number === 7).map(r => {
     const normName = normStr(r.name);
     const addedPts = liveTrackerRecords.filter(t => {
       const rid = Number(t.sheet_row_id || t.row_id || 0);
@@ -1724,27 +1725,9 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 
 $('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
 
-// Initial boot
+// V2.1: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi!)
+window.__ADMIN_BUILD_VERSION = 'V2.1';
 renderAllViews();
-fetchAllLiveSupabaseData();
-
-
-async function sync72ReferralCodesToSupabaseFromAdmin() {
-  if (!sb) return;
-  try {
-    const rosterRows = OFFICIAL_ROSTER.map(r => ({
-      as_id: r.code,
-      full_name: r.name,
-      team_name: r.team,
-      position_role: r.role || 'Ambassador (Anggota Tim)',
-      referral_code: r.referral_code,
-      batch_number: 7,
-      cohort_status: 'active'
-    }));
-    await sb.from('ama_ambassador_roster').upsert(rosterRows, { onConflict: 'referral_code' });
-  } catch(e) {}
-}
-sync72ReferralCodesToSupabaseFromAdmin();
 
 
 
@@ -1861,7 +1844,7 @@ $('#btnExportPsychCsv')?.addEventListener('click', () => {
 
 
 // ============================================================================
-// ADMIN MONITOR V2.0: REKAP FINAL SIAP SPREADSHEET + KELOLA BATCH 8 & ALUMNI
+// ADMIN MONITOR V2.1: REKAP FINAL SIAP SPREADSHEET + KELOLA BATCH 8 & ALUMNI
 // ============================================================================
 let liveRosterRecords = [];
 const SUPABASE_SNAPSHOT_27NOV = {}; // V2.0: Snapshot PII 27 Nov dihapus dari HTML publik
@@ -1902,20 +1885,46 @@ function deterministicUuid(seed) {
 
 function getMergedAllRoster() {
   const map = new Map();
+  const shadowByEmail = new Map();
+  const shadowByName = new Map();
+
   OFFICIAL_ROSTER.forEach(r => {
     map.set(r.code, {
       ...r,
       batch_number: Number(r.batch_number || 7),
-      cohort_status: r.cohort_status || 'active'
+      cohort_status: r.cohort_status || 'active',
+      linkedShadowCodes: []
     });
   });
+
+  // V2.0c: Pisahkan baris shadow AMA8-* yang sempat tercatat batch_number=7 (dan akun demo)
+  // agar TIDAK tercampur ke Batch 7, sambil tetap menautkan as_id shadow ke baris resmi Batch 8.
   (liveRosterRecords || []).forEach(sr => {
-    const code = sr.as_id || sr.code;
+    const code = String(sr.as_id || sr.code || '').trim();
     if (!code || code === 'SYSTEM-MAINTENANCE') return;
+    const emailLow = String(sr.bound_email || '').trim().toLowerCase();
+    if (emailLow === 'demo@gmail.com') return;
+
+    const rawBatch = Number(sr.batch_number || 0);
+    const isShadowB8 = /^AMA8-/i.test(code) && rawBatch === 7;
+    if (isShadowB8) {
+      if (emailLow) {
+        if (!shadowByEmail.has(emailLow)) shadowByEmail.set(emailLow, []);
+        shadowByEmail.get(emailLow).push(code);
+      }
+      const nmKey = normStr(sr.full_name || '');
+      if (nmKey) {
+        if (!shadowByName.has(nmKey)) shadowByName.set(nmKey, []);
+        shadowByName.get(nmKey).push(code);
+      }
+      return;
+    }
+
+    const effectiveBatch = rawBatch || (/^AMA8-/i.test(code) ? 8 : 7);
     const existing = map.get(code);
     if (existing) {
       existing.cohort_status = sr.cohort_status || existing.cohort_status;
-      existing.batch_number = Number(sr.batch_number || existing.batch_number || 7);
+      existing.batch_number = effectiveBatch;
       if (sr.bound_email) existing.email = sr.bound_email;
       if (sr.referral_code) existing.referral_code = sr.referral_code;
       if (sr.avatar_data_url) existing.avatar_data_url = sr.avatar_data_url;
@@ -1937,9 +1946,9 @@ function getMergedAllRoster() {
         name: sr.full_name || 'Duta Baru',
         team: normalizeTeamFullName(sr.team_name),
         role: sr.position_role || 'Ambassador (Anggota Tim)',
-        referral_code: sr.referral_code || generateBatchReferralCode(sr.full_name, sr.team_name, sr.batch_number || 8),
+        referral_code: sr.referral_code || generateBatchReferralCode(sr.full_name, sr.team_name, effectiveBatch),
         email: sr.bound_email || '',
-        batch_number: Number(sr.batch_number || 8),
+        batch_number: effectiveBatch,
         cohort_status: sr.cohort_status || 'active',
         base_zoom_pts: Number(sr.base_zoom_pts || 0),
         base_wajib_pts: Number(sr.base_wajib_pts || 0),
@@ -1952,10 +1961,23 @@ function getMergedAllRoster() {
         avatar_data_url: sr.avatar_data_url || '',
         avatar_color: sr.avatar_color || '#4F46E5',
         bio: sr.bio || '',
-        ba_uuid: deterministicUuid(code)
+        ba_uuid: deterministicUuid(code),
+        linkedShadowCodes: []
       });
     }
   });
+
+  map.forEach(entry => {
+    if (entry.batch_number === 8) {
+      const sSet = new Set(entry.linkedShadowCodes || []);
+      const eLow = String(entry.email || '').trim().toLowerCase();
+      if (eLow && shadowByEmail.has(eLow)) shadowByEmail.get(eLow).forEach(c => sSet.add(c));
+      const nKey = normStr(entry.name || '');
+      if (nKey && shadowByName.has(nKey)) shadowByName.get(nKey).forEach(c => sSet.add(c));
+      entry.linkedShadowCodes = Array.from(sSet);
+    }
+  });
+
   return Array.from(map.values()).sort((a, b) => (a.batch_number - b.batch_number) || a.code.localeCompare(b.code));
 }
 
@@ -1982,7 +2004,7 @@ function buildFinalGraduationRows(batchFilterVal) {
     const myNew = validNewSubs.filter(r => {
       if (normStr(r.full_name) === normNm) return true;
       const meta = r.extra_meta || {};
-      if (meta.as_id && meta.as_id === ba.code) return true;
+      if (meta.as_id && (meta.as_id === ba.code || (ba.linkedShadowCodes || []).includes(meta.as_id))) return true;
       if (meta.referral_code && meta.referral_code === ba.referral_code) return true;
       if (baEmailNorm && meta.email && String(meta.email).trim().toLowerCase() === baEmailNorm) return true;
       const resolved = findOfficialBa(r.full_name || '');
@@ -2794,12 +2816,19 @@ async function lockAdminPanelNow() {
 })();
 
 
+function isSafeAdminAvatarDataUrl(url) {
+  const s = String(url || '').trim();
+  if (!s || s.length > 260000) return false;
+  return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s);
+}
+
 function renderAdminAvatarHtml(ba, sizePx) {
-  const sz = sizePx || 36;
+  const sz = Number(sizePx) || 36;
   const initials = String(ba.name || 'DA').trim().split(/\s+/).slice(0, 2).map(w => (w[0] || '').toUpperCase()).join('');
-  const bg = ba.avatar_color || '#4F46E5';
-  if (ba.avatar_data_url && String(ba.avatar_data_url).startsWith('data:image')) {
-    return `<img src="${ba.avatar_data_url}" alt="${esc(ba.name)}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*0.28)}px;object-fit:cover;border:1.5px solid #cbd5e1;flex-shrink:0;background:#fff;">`;
+  const bg = /^#[0-9a-fA-F]{3,8}$/.test(String(ba.avatar_color || '')) ? ba.avatar_color : '#4F46E5';
+  if (isSafeAdminAvatarDataUrl(ba.avatar_data_url)) {
+    const safeSrc = esc(String(ba.avatar_data_url).trim());
+    return `<img src="${safeSrc}" alt="${esc(ba.name)}" referrerpolicy="no-referrer" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*0.28)}px;object-fit:cover;border:1.5px solid #cbd5e1;flex-shrink:0;background:#fff;">`;
   }
   return `<div style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*0.28)}px;background:${esc(bg)};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${Math.round(sz*0.36)}px;flex-shrink:0;">${esc(initials)}</div>`;
 }
