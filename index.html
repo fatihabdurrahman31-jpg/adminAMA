@@ -1725,9 +1725,8 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 
 $('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
 
-// V2.1: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi!)
-window.__ADMIN_BUILD_VERSION = 'V2.1';
-renderAllViews();
+// V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
+window.__ADMIN_BUILD_VERSION = 'V2.2';
 
 
 
