@@ -442,7 +442,14 @@ body.admin-locked > .modal-backdrop {
 }
 
 </style>
-</head>
+<style>
+:root{--primary:#66448d;--primary-dark:#492e69;--line:#e7e2eb;--ink:#272238;--surface:#fff}
+body{background:#faf9fc;color:var(--ink)}body .topbar{position:static;background:white;box-shadow:none;padding:18px 3%;flex-wrap:wrap;gap:14px}body .container{max-width:1580px;padding:24px 3% 70px;margin:auto;min-width:0}body .nav-tabs{display:flex;flex-wrap:wrap;background:transparent;gap:6px;border:0;overflow:visible;padding:0;margin:0 0 22px}body .nav-tab{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:10px;padding:12px 14px;background:transparent;color:#554f61;font-size:14px}body .nav-tab.active{background:#ede6f7;color:#492e69}body .nav-tab:hover{background:#f2eef8}.nav-tab .tab-count,.kpi-grid,.badge-admin,#btnToggleMaintenance,#btnPushToSheet,#btnExportCleanCsv,[data-reject-key],[hidden]{display:none!important}
+body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;border-radius:10px}body .panel,.sheetPJ{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:22px;margin-bottom:18px;min-width:0}body .panel{overflow:auto}.sheetPJ h2,#view-missions h3,#view-taskrekap h3{font:700 24px Georgia,serif;margin:0 0 10px;color:#302442}.sheetPJ p,.sheetPJ li{line-height:1.65;font-size:14px;color:#5c5467}.sheetPJ select,.sheetPJ input{padding:11px;border:1px solid #dcd5e3;border-radius:9px;font:inherit;max-width:100%;background:white}.sheetPJ form,.flowPJ{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.flowPJ>*{flex:1 1 190px;padding:16px;background:white;border:1px solid var(--line);border-radius:12px;white-space:normal;text-align:left;font-size:14px;color:#49306d;font-weight:700}.flowPJ small{display:block;margin-top:6px;font-weight:400;color:#645a70;font-size:13px}.sheetPJ article{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.sheetPJ article button{margin-left:10px}.guidePJ{background:#efe9f6}.sheetPJ summary{font-weight:700;font-size:16px;cursor:pointer}.sheetPJ summary+div{margin-top:14px}
+#view-missions .mission-panel{max-width:none!important}#missionList{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}#missionList>div{background:#faf8fd;overflow-wrap:anywhere}#missionList>div>div{flex-basis:100%!important}#missionCreateForm label{font-size:14px!important}#missionCreateForm textarea{min-height:90px}#view-taskrekap .task-rekap-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#view-taskrekap label{flex:1 1 200px;min-width:0}#view-taskrekap select,#view-taskrekap input{display:block;width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)}
+@media(min-width:1050px){body .container{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 30px}body .container>*{grid-column:2}body .container .nav-tabs{grid-column:1;grid-row:1/15;display:flex;flex-direction:column;align-self:start;position:sticky;top:18px;max-height:95vh;overflow:auto;flex-wrap:nowrap}body .nav-tab{width:100%}}
+@media(max-width:1049px){body .nav-tabs{flex-wrap:nowrap;overflow:auto}body .nav-tab{flex:none}body .panel,.sheetPJ{padding:15px}.brand-sub{overflow-wrap:anywhere;white-space:normal}.top-actions{flex-wrap:wrap}body .container{display:block}.flowPJ>*{flex-basis:100%}}
+</style></head>
 <body class="admin-locked">
 
 <!-- V2.1: Overlay Login Admin Supabase Auth (Terverifikasi DB is_ama_admin) -->
@@ -450,11 +457,11 @@ body.admin-locked > .modal-backdrop {
   <div class="admin-lock-card">
     <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4F46E5;">AwareMind Indonesia · Admin Panel</div>
     <h2>Masuk Admin Monitor</h2>
-    <p>Gunakan akun Admin terdaftar di Supabase Auth (terverifikasi pada <strong>ama_admin_users</strong>) untuk membuka data rekap &amp; kontrol maintenance.</p>
+    <p>Masuk dengan akun admin atau PJ HR yang sudah ditugaskan. Gunakan email terverifikasi milikmu.</p>
     <form id="adminLockForm" autocomplete="on" onsubmit="return false">
       <div style="margin-bottom:10px;">
-        <label for="adminLockEmailInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Email Admin</label>
-        <input type="email" id="adminLockEmailInput" placeholder="fatihabdurrahman31@gmail.com" autocomplete="username" required
+        <label for="adminLockEmailInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Email pengurus</label>
+        <input type="email" id="adminLockEmailInput" placeholder="nama@contoh.com" autocomplete="username" required
                style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
       </div>
       <div style="margin-bottom:12px;">
@@ -464,7 +471,7 @@ body.admin-locked > .modal-backdrop {
       </div>
       <div id="adminLockError" style="min-height:18px;font-size:12.5px;font-weight:600;color:#dc2626;margin-bottom:10px;"></div>
       <button type="submit" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#4F46E5;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;">Masuk Admin Panel</button>
-      <button type="button" id="btnAdminSendMagicLink" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;">Kirim Magic Link / OTP ke Email Admin</button>
+      <button type="button" id="btnAdminSendMagicLink" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;">Kirim Magic Link / OTP ke Email pengurus</button>
     </form>
   </div>
 </div>
@@ -484,7 +491,7 @@ body.admin-locked > .modal-backdrop {
       <button type="button" class="btn" id="btnChangeAdminPw">Ganti Password</button>
       <button type="button" class="btn" id="btnLockAdminPanel" style="color:var(--danger);border-color:var(--danger-border);">Kunci Panel</button>
     <button type="button" class="btn" id="btnToggleMaintenance" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;font-weight:800;">Pause Web BA (Maintenance)</button>
-    <button type="button" class="btn" id="btnRefreshCloud">🔄 Tarik Data Live Supabase</button>
+    <button type="button" class="btn" id="btnRefreshCloud">Segarkan</button>
     <button type="button" class="btn btn-primary" id="btnPushToSheet">📤 Dorong Semua ke Spreadsheet Master</button>
     <button type="button" class="btn btn-ok" id="btnExportPsychCsv">📊 Unduh CSV Psikometri (47 Butir)</button>
     <button type="button" class="btn" id="btnExportCleanCsv">⬇️ Unduh CSV Poin Batch Aktif</button>
@@ -517,43 +524,48 @@ body.admin-locked > .modal-backdrop {
   </section>
 
   <!-- Navigation Tabs -->
-  <nav class="nav-tabs" role="tablist">
-    <button type="button" class="nav-tab active" data-tab="graduation">
+  <nav class="nav-tabs" role="tablist"><button type="button" class="nav-tab active" data-tab="home">Ringkasan</button><button type="button" class="nav-tab" data-tab="taskrekap">Rekap tugas</button><button type="button" class="nav-tab" data-tab="missions">Kelola misi</button><button type="button" class="nav-tab" data-tab="graduation">Nilai akhir</button><button type="button" class="nav-tab" data-tab="audit">Perlu ditinjau</button><button type="button" class="nav-tab" data-tab="tracker">Laporan tugas</button><button type="button" class="nav-tab" data-tab="accounts">Profil Duta</button><button type="button" class="nav-tab" data-tab="batchmgr">Direktori tim</button><button type="button" class="nav-tab" data-tab="psych">Asesmen</button><button type="button" class="nav-tab" data-tab="staff">Akses PJ</button></nav><div hidden>
+    <button type="button" class="legacy-nav" data-old-tab="graduation">
       <span>Rekap Nilai Final &amp; Ekspor Spreadsheet</span>
       <span class="tab-count mono" id="tabBadgeGrad">87</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="accounts">
+    <button type="button" class="legacy-nav" data-old-tab="accounts">
       <span>Pantau Akun &amp; Foto Profil</span>
       <span class="tab-count mono" id="tabBadgeAccounts">87</span>
     </button>
-        <button type="button" class="nav-tab" data-tab="batchmgr">
+        <button type="button" class="legacy-nav" data-old-tab="batchmgr">
       <span>Kelola Batch 8 &amp; Alumni Batch 7</span>
       <span class="tab-count mono" id="tabBadgeBatch">B7/B8</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="missions">
+    <button type="button" class="legacy-nav" data-old-tab="missions">
   <span>Kelola Misi Tracker</span>
   <span class="tab-count mono" id="tabBadgeMissions">0</span>
 </button>
-    <button type="button" class="nav-tab" data-tab="taskrekap">
+    <button type="button" class="legacy-nav" data-old-tab="taskrekap">
       <span>Rekap Peserta per Tugas</span>
       <span class="tab-count mono" id="tabBadgeTaskRekap">0</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="audit">
+    <button type="button" class="legacy-nav" data-old-tab="audit">
       <span>Audit Isi Asal-Asalan</span>
       <span class="tab-count danger mono" id="tabBadgeAudit">0</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="tracker">
+    <button type="button" class="legacy-nav" data-old-tab="tracker">
       <span>Cek Link &amp; Laporan Tracker</span>
       <span class="tab-count mono" id="tabBadgeTracker">314</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="psych">
+    <button type="button" class="legacy-nav" data-old-tab="psych">
       <span>Log Asesmen &amp; Durasi Pengerjaan</span>
       <span class="tab-count mono" id="tabBadgePsych">0</span>
     </button>
-  </nav>
+  </div>
 
   <!-- Global Search & Filter Bar -->
-  <div class="filter-bar">
+  
+<section id="view-home" class="tab-view hidden">
+<div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh CSV<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
+<div class="sheetPJ"><h2>Ringkasan hari ini</h2><p id="syncPJ">Menunggu data terbaru…</p><div class="flowPJ"><button data-go="taskrekap" id="todayPJ">Rekap tugas</button><button data-go="audit" id="auditPJ">Perlu ditinjau</button><button data-go="missions" id="missionsPJ">Kelola misi</button></div></div>
+<div class="sheetPJ"><h2>Rekap cepat</h2><p>Pilih kegiatan untuk melihat siapa yang sudah melapor. Jumlah laporan bisa lebih besar dari jumlah peserta.</p><div id="quickPJ" class="flowPJ"></div></div></section>
+<section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Setiap penugasan berlaku untuk satu batch dan tim. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
     <input type="search" id="adminSearchInput" placeholder="Cari nama duta, alamat email, kode referral, judul karya, atau alasan temuan...">
     <select id="adminTeamFilter">
       <option value="ALL">Semua Divisi (4 Tim Hormon)</option>
@@ -574,7 +586,7 @@ body.admin-locked > .modal-backdrop {
 
   <!-- TAB 1: AUDIT ISI ASAL-ASALAN -->
     <!-- TAB 1: REKAP NILAI FINAL & EKSPOR SIAP SPREADSHEET -->
-  <section id="view-graduation" class="tab-view">
+  <section id="view-graduation" class="tab-view hidden">
     <div class="card" style="margin-bottom:16px;padding:16px 20px;background:linear-gradient(135deg,#eef2ff 0%,#ffffff 100%);border:1.5px solid #c7d2fe;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
@@ -783,7 +795,7 @@ body.admin-locked > .modal-backdrop {
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3>Daftar Temuan Pengisian Asal-Asalan (Otomatis Terdeteksi Sistem)</h3>
+          <h3>Laporan dan asesmen yang perlu diperiksa</h3>
           <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">
             Mendeteksi pengerjaan asesmen kilat (&lt;45 detik), angka skala diklik rata semua, link bukti ganda/kosong, atau refleksi hanya 1–2 kata asal.
           </div>
@@ -855,7 +867,7 @@ body.admin-locked > .modal-backdrop {
   <div class="mission-panel">
     <h3 style="margin:0 0 6px;">Tambah misi Tracker</h3>
     <p style="margin:0 0 16px;color:var(--ink-secondary);font-size:13px;">
-      Misi baru muncul pada Tracker Duta sesuai batch. Poin dan batas klaim divalidasi Supabase.
+      Pilih batch, tulis petunjuk dan tentukan bukti. Periksa poin serta jadwal WIB sebelum menerbitkan.
       Misi yang sudah pernah dikirim dapat ditutup tanpa menghapus laporan sebelumnya.
     </p>
     <form id="missionCreateForm" style="display:grid;gap:12px;">
@@ -928,7 +940,7 @@ body.admin-locked > .modal-backdrop {
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3>Log Seluruh Laporan SuperForm Tracker (Live Supabase + 314 Historis)</h3>
+          <h3>Laporan tugas · Diary tidak memerlukan bukti</h3>
           <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">
             Klik tombol "Buka Link" untuk memeriksa apakah tautan Instagram/TikTok/Drive peserta benar-benar valid.
           </div>
@@ -1108,7 +1120,14 @@ function normStr(s) {
   return String(s || '').trim().toLowerCase().replace(/[’'`]/g, "'").replace(/\s+/g, ' ');
 }
 
-function findOfficialBa(nameOrCode) {
+const isWork=r=>!r.extra_meta?.is_soulcheck&&!r.extra_meta?.is_registration&&!r.extra_meta?.is_psychometric&&!/soul[\s-]*check|diary|jurnal harian|registrasi|asesmen|log waktu layar|pretest|midtest|posttest/i.test(r.report_category||'');
+let rosterMemo,personMemo=new Map();
+function findOfficialBa(nameOrCode){
+ if(rosterMemo!==liveRosterRecords){rosterMemo=liveRosterRecords;personMemo.clear()}
+ if(!personMemo.has(nameOrCode))personMemo.set(nameOrCode,lookupBA(nameOrCode));
+ return personMemo.get(nameOrCode)
+}
+function lookupBA(nameOrCode) {
   const q = normStr(nameOrCode);
   if (!q) return null;
   const pool = (typeof getMergedAllRoster === 'function') ? getMergedAllRoster() : OFFICIAL_ROSTER;
@@ -1234,11 +1253,17 @@ function analyzeTrackerQuality(rec, linkFreqMap) {
 }
 
 // Bangun seluruh daftar temuan audit
-function buildAllAuditFindings() {
+let auditCache;
+function buildAllAuditFindings(){
+ if(auditCache?.src!==liveTrackerRecords)auditCache={src:liveTrackerRecords,rows:computeAudit()};
+ return auditCache.rows
+}
+function computeAudit() {
   const findings = [];
   const linkFreqMap = new Map();
 
   liveTrackerRecords.forEach(r => {
+    if(!isWork(r))return;
     const cl = String(r.proof_link || '').trim().toLowerCase().split('?')[0].replace(/\/+$/, '');
     if (cl && cl.length > 10) {
       linkFreqMap.set(cl, (linkFreqMap.get(cl) || 0) + 1);
@@ -1272,7 +1297,7 @@ function buildAllAuditFindings() {
 
   // 2. Cek semua rekaman Tracker (lewati log sistem Registrasi, Daily SoulCheck, & Asesmen Kapsul — SoulCheck tidak butuh link bukti!)
   liveTrackerRecords.forEach(r => {
-    const _cat = String(r.report_category || '').toLowerCase();
+    if(!isWork(r))return;const _cat = String(r.report_category || '').toLowerCase();
     const _meta = r.extra_meta || {};
     if (_meta.is_soulcheck || _meta.is_registration || _meta.is_psychometric || _cat.includes('soulcheck') || _cat.includes('registrasi') || _cat.includes('asesmen kapsul') || _cat.includes('log waktu layar')) {
       return;
@@ -1351,7 +1376,7 @@ function renderAllViews() {
   $('#kpiTrackerCount').textContent = String(liveTrackerRecords.length);
   $('#tabBadgeTracker').textContent = String(liveTrackerRecords.length);
 
-  // 1. Render Audit Table
+  if(tabNow()==='audit'){// 1. Render Audit Table
   const filteredFindings = findings.filter(f => {
     if (teamF !== 'ALL' && !String(f.team).toUpperCase().includes(teamF)) return false;
     if (flagF !== 'ALL' && !f.flags.includes(flagF)) return false;
@@ -1404,7 +1429,7 @@ function renderAllViews() {
     }
   }
 
-  // 2. Render 72 Duta Roster Table
+  }if(tabNow()==='roster'){// 2. Render 72 Duta Roster Table
   const flagCountByBa = {};
   findings.forEach(f => {
     const k = normStr(f.fullName);
@@ -1460,14 +1485,15 @@ function renderAllViews() {
     }).join('');
   }
 
-  // 3. Render Tracker Table
+  }if(tabNow()==='tracker'){// 3. Render Tracker Table
   const linkFreqMap = new Map();
   liveTrackerRecords.forEach(r => {
+    if(!isWork(r))return;
     const cl = String(r.proof_link || '').trim().toLowerCase().split('?')[0].replace(/\/+$/, '');
     if (cl && cl.length > 10) linkFreqMap.set(cl, (linkFreqMap.get(cl) || 0) + 1);
   });
 
-  const filteredTracker = liveTrackerRecords.filter(r => {
+  const filteredTracker = liveTrackerRecords.filter(r => {if(!isWork(r))return;
     if (teamF !== 'ALL' && !String(r.team_name).toUpperCase().includes(teamF)) return false;
     if (q) {
       const hay = `${r.full_name} ${r.activity_title} ${r.report_category} ${r.reflection_text}`.toLowerCase();
@@ -1516,7 +1542,7 @@ function renderAllViews() {
     }).join('');
   }
 
-  // 4. Render Psychometric Table
+  }if(tabNow()==='psych'){// 4. Render Psychometric Table
   const filteredPsych = livePsychRecords.filter(p => {
     if (teamF !== 'ALL' && !String(p.team_name).toUpperCase().includes(teamF)) return false;
     if (q) {
@@ -1649,6 +1675,7 @@ function renderAllViews() {
   }
 }
 
+}
 // Delegated click handlers for table actions
 document.addEventListener('click', e => {
   const rejBtn = e.target.closest('[data-reject-key]');
@@ -1658,7 +1685,7 @@ document.addEventListener('click', e => {
   }
   const psyBtn = e.target.closest('[data-view-psych-idx]');
   if (psyBtn) {
-    const rec = livePsychRecords[Number(psyBtn.dataset.viewPsychIdx)];
+    const rec = window.__renderedPsychRows?.[Number(psyBtn.dataset.viewPsychIdx)];
     if (rec) openRecordModal(`Detail Asesmen: ${rec.full_name} (${rec.assessment_type})`, rec);
   }
 });
@@ -1669,13 +1696,16 @@ $$('.nav-tab').forEach(btn => {
     $$('.nav-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const target = btn.dataset.tab;
+ $('.filter-bar').hidden=!['graduation','accounts','audit','psych','batchmgr','tracker'].includes(target);
+ if(target==='staff')staff();
+ if(lastLiveSyncSucceeded){renderAllViews();if(target==='home')dashboardPJ();}
     $$('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + target));
   });
 });
 
-$('#adminSearchInput')?.addEventListener('input', renderAllViews);
-$('#adminTeamFilter')?.addEventListener('change', renderAllViews);
-$('#adminFlagFilter')?.addEventListener('change', renderAllViews);
+let searchTimer;$('#adminSearchInput')?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>renderAllViews(),220)});
+$('#adminTeamFilter')?.addEventListener('change', ()=>renderAllViews());
+$('#adminFlagFilter')?.addEventListener('change', ()=>renderAllViews());
 
 // Pull live data from Supabase (`tbwomssmkbulagtiqjyc`)
 async function fetchAllLiveSupabaseData() {
@@ -1704,7 +1734,7 @@ async function fetchAllLiveSupabaseData() {
       readAll('ama_ambassador_roster','id,user_id,as_id,full_name,team_name,position_role,referral_code,bound_email,batch_number,cohort_status,official_base_total,base_zoom_pts,base_wajib_pts,base_challenge_pts,base_inisiatif_pts,base_referral_pts,base_final_project_pts,base_cohort_pts,avatar_color,bio'),
       readAll('psychometric_assessments','id,user_id,created_at,as_id,full_name,team_name,referral_code,assessment_type,item_responses,score_maps15,score_bsmas,score_dass_depression,score_dass_anxiety,score_dass_stress,score_dass_total,screentime_hours,screentime_minutes,screentime_total_minutes,screentime_proof_url,score_sus,dwell_time_seconds'),
       readAll('ama_superform_submissions','id,user_id,sheet_row_id,created_at,submitted_at_raw,team_name,full_name,position_role,referral_code,report_category,activity_title,proof_link,reflection_text,difficulty_rating,satisfaction_score,screen_time_hours,points_awarded,extra_meta'),
-      readAll('daily_checkins','id,user_id,created_at,checkin_date,mood,wellbeing_score'),
+      sb.from('daily_checkins').select('id',{count:'exact',head:true}).then(({count,error})=>{if(error||!Number.isInteger(count))throw error||Error('Check-in gagal');return {length:count}}),
       readAll('v_batch7_rekap_final','*','as_id'),
       readAll('v_batch8_rekap_final','*','as_id')
     ]);
@@ -1719,7 +1749,7 @@ async function fetchAllLiveSupabaseData() {
     liveTrackerRecords=tracker;
     liveCheckinRecords=checkin;
     liveLeaderboardMap=new Map(officialViews.map(r=>[r.as_id,r]));
-    lastLiveSyncSucceeded=true;
+    lastLiveSyncSucceeded=true;window.__syncInProgress=false;
     renderAllViews();
     status.textContent=`Live Supabase · ${psych.length} Asesmen · ${tracker.length} Baris Tracker (semua kategori) · ${checkin.length} Check-in · 72 B7 / 87 B8 resmi · ${new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB`;
     showToast('Data Supabase lengkap dimuat. Rekap poin memakai view database.');
@@ -1728,7 +1758,7 @@ async function fetchAllLiveSupabaseData() {
     status.textContent='Sinkronisasi GAGAL / data tidak terverifikasi: '+(err.message||err)+' — klik Refresh. Jangan gunakan rekap sebagai final.';
     showToast('Sinkronisasi gagal; rekap belum terverifikasi.');
     console.error('AMA sync:',err);
-  } finally {window.__syncInProgress=false;}
+  } finally {window.__syncInProgress=false;dashboardPJ();}
 }
 
 // Push all live Supabase records to Master Spreadsheet (`1ZWV6AAJs0DyXqAYBoOZbuXK96PrilKT6JXD7loa4Vu4`)
@@ -1792,7 +1822,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.3-audit';
+window.__ADMIN_BUILD_VERSION = 'V2.4-HR';
 
 
 
@@ -2023,7 +2053,7 @@ function renderGraduationAndBatchViews() {
   const teamF = $('#adminTeamFilter')?.value || 'ALL';
   const batchF = $('#gradBatchFilter')?.value || '8';
 
-  const rows = buildFinalGraduationRows(batchF);
+  const rows = tabNow()==='graduation'?buildFinalGraduationRows(batchF):[];
   const visible = rows.filter(r => {
     if (teamF !== 'ALL' && !String(r.team || '').toUpperCase().includes(teamF)) return false;
     if (q) {
@@ -2165,7 +2195,7 @@ function renderGraduationAndBatchViews() {
 const _origRenderAllViews = renderAllViews;
 renderAllViews = function() {
   _origRenderAllViews();
-  renderGraduationAndBatchViews();
+  if(['graduation','batchmgr'].includes(tabNow()))renderGraduationAndBatchViews();if(tabNow()==='accounts')renderAccountsPhotoGallery();
 };
 
 async function sbRestGet(tableOrView, queryStr) {
@@ -2531,9 +2561,13 @@ async function verifyAdminAuthorizationWithDb() {
     return { ok: false, reason: 'Email admin belum terverifikasi di Supabase Auth.' };
   }
   const { data: isAdmin, error: rpcErr } = await sb.rpc('is_ama_admin');
-  if (rpcErr || isAdmin !== true) {
+  if (!rpcErr && isAdmin!==true) {
+ const hr=await sb.rpc('ama_hr_panel');
+ if(hr.data?.scopes?.length && Array.isArray(hr.data.reports))return {ok:true,hr:hr.data,session};
+}
+if (rpcErr || isAdmin !== true) {
     await sb.auth.signOut().catch(() => {});
-    return { ok: false, reason: 'Akun ini tidak memiliki otorisasi Admin di database (ama_admin_users).' };
+    return { ok: false, reason: 'Akses belum tersedia. Minta admin memeriksa penugasan PJ dan emailmu.' };
   }
   return { ok: true, session };
 }
@@ -2596,7 +2630,7 @@ function initSupabaseAdminAuthGate() {
   (async () => {
     const check = await verifyAdminAuthorizationWithDb();
     if (check.ok) {
-      unlockAdminPanel(check.session);
+      if(check.hr){startHR(check.hr);return;} unlockAdminPanel(check.session);
     } else {
       document.body.classList.add('admin-locked');
       $('#adminLoginOverlay')?.classList.remove('unlocked');
@@ -2624,15 +2658,15 @@ function initSupabaseAdminAuthGate() {
     const check = await verifyAdminAuthorizationWithDb();
     if (check.ok) {
       if ($('#adminLockError')) $('#adminLockError').textContent = '';
-      unlockAdminPanel(check.session);
+      if(check.hr){startHR(check.hr);return;} unlockAdminPanel(check.session);
       showToast('Akses Admin terverifikasi Supabase Auth dibuka.');
     } else {
       if ($('#adminLockError')) $('#adminLockError').textContent = check.reason;
     }
   });
 
-  $('#btnLockAdminPanel')?.addEventListener('click', () => {
-    lockAdminPanelNow();
+  $('#view-psych').prepend($('#btnExportPsychCsv'));$('#btnLockAdminPanel')?.addEventListener('click', () => {
+    lockAdminPanelNow().finally(()=>location.reload());
   });
 }
 
@@ -2709,7 +2743,6 @@ function renderAccountsPhotoGallery() {
 const _origRenderGradAndBatch = renderGraduationAndBatchViews;
 renderGraduationAndBatchViews = function() {
   _origRenderGradAndBatch();
-  renderAccountsPhotoGallery();
 };
 
 $('#accBatchFilter')?.addEventListener('change', renderAccountsPhotoGallery);
@@ -2738,7 +2771,13 @@ function detectWorkLinkPlatform(url) {
   return 'Tautan Lain';
 }
 
-function collectBaWorkLinks(ba) {
+let workSource,workMemo=new Map();
+function collectBaWorkLinks(ba){
+ if(workSource!==liveTrackerRecords){workSource=liveTrackerRecords;workMemo.clear()}
+ if(!workMemo.has(ba.code))workMemo.set(ba.code,computeLinks(ba));
+ return workMemo.get(ba.code)
+}
+function computeLinks(ba){
   const normNm = normStr(ba.name);
   const baEmailNorm = String(ba.email || '').trim().toLowerCase();
   const seenUrl = new Set();
@@ -3004,7 +3043,7 @@ $('#missionList')?.addEventListener('click',async e=>{
   const m=adminTrackerMissions.find(x=>x.id===b.dataset.missionToggle);
   if(!m) return;
   b.disabled=true;
-  const {error}=await sb.from('ama_tracker_missions').update({is_active:!m.is_active}).eq('id',m.id);
+  const {error}=await sb.from('ama_tracker_missions').update({is_active:!m.is_active}).eq('id',m.id).eq('is_active',m.is_active).select('id').single();
   if(error) showToast('Gagal mengubah misi: '+error.message);
   else {showToast(m.is_active?'Misi ditutup; laporan lama tetap tersimpan.':'Misi diaktifkan kembali.');await loadAdminTrackerMissions();}
   b.disabled=false;
@@ -3014,7 +3053,7 @@ unlockAdminPanel=function(session){_missionUnlockAdminPanel(session);loadAdminTr
 const _missionLockAdminPanelNow=lockAdminPanelNow;
 lockAdminPanelNow=async function(){adminTrackerMissions=[];$('#missionList').replaceChildren();await _missionLockAdminPanelNow();};
 
-initSupabaseAdminAuthGate();
+
 </script>
 <script id="amaMissionEditor">
 (function(){
@@ -3044,6 +3083,8 @@ initSupabaseAdminAuthGate();
     const description=prefix+kind+'\n'+instructions,batch_number=Number(f.elements.batch.value),points=Number(f.elements.points.value),max_claims_per_duta=Number(f.elements.maxClaims.value),starts=f.elements.starts.value,ends=f.elements.ends.value;
     if(!instructions||!types.includes(kind)||description.length>1000||title.length<4||title.length>120||![7,8].includes(batch_number)||!Number.isInteger(points)||points<1||points>100||!Number.isInteger(max_claims_per_duta)||max_claims_per_duta<1||max_claims_per_duta>30||(starts&&ends&&starts>=ends)||(m&&batch_number!==Number(m.batch_number))){showToast('Periksa petunjuk (maks. 1000 karakter termasuk jenis bukti), nama, poin, batas klaim dan jadwal.');return;}
     const payload={title,description,points,max_claims_per_duta,starts_at:starts?starts+':00+07:00':null,ends_at:ends?ends+':00+07:00':null};
+    if(!id&&adminTrackerMissions.some(t=>t.batch_number==batch_number&&normStr(t.title)===normStr(title))){showToast('Misi sudah ada di batch ini. Gunakan Edit misi.');return}
+    if(!confirm((id?'Simpan perubahan':'Terbitkan')+' untuk Batch '+batch_number+'?\n'+title+' · '+points+' poin · maksimal '+max_claims_per_duta+' klaim per Duta'))return;
     busy=true;btn.disabled=true;cancel.disabled=true;
     try{const query=id?sb.from('ama_tracker_missions').update(payload).eq('id',id):sb.from('ama_tracker_missions').insert({...payload,batch_number,is_active:true,created_by:session.user.id});const {data,error}=await query.select('id').single();if(error||!data?.id)throw error||new Error('Penyimpanan belum terkonfirmasi');if(window.__verifiedAdminSession!==session)return;reset();showToast(id?'Misi diperbarui. Laporan sebelumnya tetap tersimpan.':'Misi diterbitkan.');await loadAdminTrackerMissions();}catch(err){showToast('Gagal menyimpan misi: '+(err.message||err));}finally{busy=false;btn.disabled=false;cancel.disabled=false;}
   },true);
@@ -3055,9 +3096,10 @@ initSupabaseAdminAuthGate();
   const $task = id => document.getElementById(id);
   const nonTasks = /daily soulcheck|registrasi akun|asesmen kapsul|pretest|midtest|posttest/i;
   const norm = value => String(value || '').trim().toLocaleLowerCase('id-ID').replace(/[’'\u200b-\u200d]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const isTask = row => row && !nonTasks.test(String(row.report_category || '')) && (String(row.activity_title || '').trim() || String(row.report_category || '').trim());
+  const isTask = row => row && isWork(row) && !nonTasks.test(String(row.report_category || '')) && (String(row.activity_title || '').trim() || String(row.report_category || '').trim());
   const keyFor = row => {
     const title = String(row.activity_title || row.report_category || '').trim();
+    if(row.extra_meta?.mission_id && row.report_category==='Laporan Misi Tambahan AMA-BUDDY')return 'mission:'+row.extra_meta.mission_id;
     const master = /master\s*class/i.test(title);
     const vol = title.match(/\bvol(?:ume)?[.\s-]*(\d+)\b/i);
     if(master && vol) return 'masterclass:vol-' + vol[1];
@@ -3177,13 +3219,68 @@ initSupabaseAdminAuthGate();
   auditExportIds.add('btnExportTaskCsv');
   auditExportIds.add('btnExportTaskDetailCsv');
   const oldRender=renderAllViews;
-  renderAllViews=function(){const result=oldRender.apply(this,arguments);render();return result;};
+  renderAllViews=function(){const result=oldRender.apply(this,arguments);if(['home','taskrekap'].includes(tabNow()))render();return result;};
   const oldMissionLoad=loadAdminTrackerMissions;
-  loadAdminTrackerMissions=async function(){const result=await oldMissionLoad.apply(this,arguments);render();return result;};
+  loadAdminTrackerMissions=async function(){const result=await oldMissionLoad.apply(this,arguments);render();dashboardPJ();return result;};
   const oldLock=lockAdminPanelNow;
   lockAdminPanelNow=async function(){const result=await oldLock.apply(this,arguments);options.clear();chosenRows=[];people=[];render();return result;};
   render();
 })();
 </script>
-</body>
+<script>
+const tabNow=()=>$('.nav-tab.active')?.dataset.tab;
+const goPJ=t=>$('.nav-tab[data-tab="'+t+'"]')?.click();
+const guide=$('#tourPJ');
+try{guide.open=localStorage.getItem('amaGuideClosed')!=='yes';guide.ontoggle=()=>{try{localStorage.setItem('amaGuideClosed',guide.open?'no':'yes')}catch{}}}catch{}
+$$('[data-go]').forEach(b=>b.onclick=()=>goPJ(b.dataset.go));
+const dayPJ=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'});
+function dashboardPJ(){
+ const ready=lastLiveSyncSucceeded&&!window.__syncInProgress;
+ $('#syncPJ').textContent=ready?'Semua tim · '+$('#syncStatusSub').textContent:'Periksa status sinkronisasi di atas.';
+ if(!ready)return;
+ const now=dayPJ.format(new Date());
+ $('#todayPJ').innerHTML=liveTrackerRecords.filter(r=>isWork(r)&&r.created_at&&dayPJ.format(new Date(r.created_at))===now).length+' laporan tugas<small>Masuk hari ini · Buka rekap →</small>';
+ $('#auditPJ').innerHTML=$('#kpiFlaggedCount').textContent+' temuan<small>Semua tanggal · Periksa →</small>';
+ $('#missionsPJ').innerHTML='Kelola misi<small>Tambah, edit atau tutup misi →</small>';
+ const q=$('#quickPJ');q.replaceChildren();
+ const select=$('#taskRekapTitle');
+ for(const opt of [...select.options].slice(1).sort((a,b)=>Number(b.text.match(/\((\d+) laporan\)$/)?.[1])-Number(a.text.match(/\((\d+) laporan\)$/)?.[1])).slice(0,4)){
+ const b=document.createElement('button');b.textContent=$('#taskRekapBatch').selectedOptions[0].textContent+' · '+opt.text;b.onclick=()=>{goPJ('taskrekap');select.value=opt.value;select.dispatchEvent(new Event('change'))};q.append(b)}
+ if(!q.children.length)q.textContent='Buka Rekap tugas untuk memilih batch dan judul.';
+}
+async function staff(args={}){
+ const session=window.__verifiedAdminSession;if(!session)return;
+ const {data,error}=await sb.rpc('ama_hr_panel',args);if(session!==window.__verifiedAdminSession)return;
+ if(error){showToast('Permintaan gagal. Cek email terverifikasi dan akses admin.');return}
+ const box=$('#staffRows');box.textContent='';for(const s of data.scopes||[]){
+ const a=document.createElement('article');a.textContent=s.email+' · '+s.team+' · Batch '+s.batch;
+ const b=document.createElement('button');b.className='btn';b.textContent='Cabut';b.onclick=()=>{if(confirm('Cabut penugasan '+s.email+' untuk '+s.team+'?'))staff({op:'revoke',mail:s.email,cohort:s.batch,division:s.team})};a.append(b);box.append(a)}
+ if(!box.children.length)box.textContent='Belum ada penugasan.';
+ $('#staffNotes').innerHTML=(data.notes||[]).map(n=>'<article><b>'+esc(n.full_name)+' · '+esc(n.activity_title)+'</b><p>'+esc(n.note)+'</p>'+esc(n.email)+' · '+esc(new Date(n.logged).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB</article>').join('')||'Belum ada catatan.';
+}
+$('#staffForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(confirm('Beri '+d.mail+' akses rekap '+d.division+' Batch '+d.cohort+'?'))staff({...d,cohort:+d.cohort,op:'grant'})};
+function startHR(data){
+ const main=$('main');main.style.display='block';main.style.maxWidth='1080px';
+ $('header').innerHTML='<strong>AMA-BUDDY · Ruang PJ HR</strong><button id="hrExit" class="btn">Keluar</button>';
+ main.innerHTML='<div class="sheetPJ guidePJ"><h2>Rekap tim saya</h2><p>Pilih tim dan kegiatan, periksa bukti, lalu unduh daftar peserta unik atau semua laporan. Gunakan Catatan untuk meminta admin meninjau satu laporan.</p><strong>Hanya laporan yang cocok dengan akun dan kode Duta. Riwayat lama yang belum cocok perlu dicek admin.</strong></div><div class="sheetPJ"><form><select id="hrTeam" aria-label="Tim"></select><select id="hrTask" aria-label="Kegiatan"></select><button type="button" class="btn" onclick="location.reload()">Segarkan</button></form><p id="hrStatus"></p><button class="btn btn-primary" id="uniqueHR">CSV peserta unik</button> <button class="btn" id="allHR">CSV rincian</button><div id="hrList"></div></div>';
+ document.body.classList.remove('admin-locked');$('#adminLoginOverlay').classList.add('unlocked');
+ $('#hrExit').onclick=async()=>{main.remove();await sb.auth.signOut({scope:'local'});location.reload()};
+ const team=$('#hrTeam'),task=$('#hrTask'),groups=new Map();let rows=[],people=[];
+ for(const s of data.scopes)team.add(new Option(s.team+' · Batch '+s.batch,s.team+s.batch));
+ function pick(){
+ rows=groups.get(task.value)||[];people=[...new Map(rows.slice().reverse().map(r=>[r.code,r])).values()];
+ $('#hrStatus').textContent=people.length+' peserta unik · '+rows.length+' laporan. Laporan masuk belum menentukan poin.';
+ $('#uniqueHR').disabled=$('#allHR').disabled=!rows.length;
+ $('#hrList').innerHTML=rows.map((r,i)=>'<article><b>'+esc(r.full_name)+'</b> · '+esc(r.code)+' · '+esc(new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB '+(/^https:\/\//i.test(r.proof_link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(r.proof_link)+'">Bukti</a>':'Bukti perlu dicek')+'<button class="btn" data-note="'+i+'">Catatan ('+Number(r.notes)+')</button></article>').join('');
+ }
+ function fill(){
+ groups.clear();task.replaceChildren();
+ for(const r of data.reports.filter(x=>x.team+x.batch_number===team.value)){const title=r.activity_title||r.report_category,vol=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(title);const key=r.mission?'m:'+r.mission:vol?'Masterclass Vol. '+vol[1]:normStr(title);if(!groups.has(key)){groups.set(key,[]);task.add(new Option(vol&&!r.mission?key:title,key))}groups.get(key).push(r)}pick()}
+ team.onchange=fill;task.onchange=pick;fill();
+ $('#hrList').onclick=async e=>{const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
+ function csv(list){const a=document.createElement('a');const lines=[['Kode','Nama','Tim','Batch','Kegiatan','Waktu WIB','Bukti'],...list.map(r=>[r.code,r.full_name,r.team,r.batch_number,r.activity_title||r.report_category,new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}),/^https:\/\//i.test(r.proof_link)?r.proof_link:''])];a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(c=>'"'+String(c).replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=team.value+'-'+(list===people?'peserta':'rincian')+'-'+task.selectedOptions[0].text.slice(0,55).replace(/[^a-z0-9]+/gi,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ $('#uniqueHR').onclick=()=>csv(people);$('#allHR').onclick=()=>csv(rows);
+}
+initSupabaseAdminAuthGate();
+</script></body>
 </html>
