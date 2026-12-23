@@ -530,6 +530,14 @@ body.admin-locked > .modal-backdrop {
       <span>Kelola Batch 8 &amp; Alumni Batch 7</span>
       <span class="tab-count mono" id="tabBadgeBatch">B7/B8</span>
     </button>
+    <button type="button" class="nav-tab" data-tab="missions">
+  <span>Kelola Misi Tracker</span>
+  <span class="tab-count mono" id="tabBadgeMissions">0</span>
+</button>
+    <button type="button" class="nav-tab" data-tab="taskrekap">
+      <span>Rekap Peserta per Tugas</span>
+      <span class="tab-count mono" id="tabBadgeTaskRekap">0</span>
+    </button>
     <button type="button" class="nav-tab" data-tab="audit">
       <span>Audit Isi Asal-Asalan</span>
       <span class="tab-count danger mono" id="tabBadgeAudit">0</span>
@@ -832,7 +840,91 @@ body.admin-locked > .modal-backdrop {
   </section>
 
   <!-- TAB 3: CEK LINK & LAPORAN TRACKER -->
-  <section id="view-tracker" class="tab-view hidden">
+  <section id="view-missions" class="tab-view hidden">
+  <style>
+    #view-missions .mission-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:1100px;margin-bottom:16px;}
+    #missionCreateForm label{display:grid;gap:6px;align-content:start;font-size:13px;font-weight:700;min-width:0;}
+    #missionCreateForm input,#missionCreateForm select,#missionCreateForm textarea{font:inherit;font-weight:400;color:var(--ink);width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);}
+    #missionCreateForm textarea{min-height:110px;resize:vertical;line-height:1.55;}
+    #missionCreateForm :is(input,select,textarea):focus{outline:2px solid var(--primary);outline-offset:2px;}
+    #missionCreateForm small{font-weight:400;color:var(--ink-secondary);line-height:1.5;}
+    #missionCreateForm .mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+    #missionList button{align-self:flex-start;white-space:nowrap;}
+    @media(max-width:600px){#view-missions .mission-panel{padding:14px;}#missionCreateForm .mission-grid{grid-template-columns:minmax(0,1fr);}#missionCreateBtn{width:100%;}}
+  </style>
+  <div class="mission-panel">
+    <h3 style="margin:0 0 6px;">Tambah misi Tracker</h3>
+    <p style="margin:0 0 16px;color:var(--ink-secondary);font-size:13px;">
+      Misi baru muncul pada Tracker Duta sesuai batch. Poin dan batas klaim divalidasi Supabase.
+      Misi yang sudah pernah dikirim dapat ditutup tanpa menghapus laporan sebelumnya.
+    </p>
+    <form id="missionCreateForm" style="display:grid;gap:12px;">
+      <div class="mission-grid">
+        <label>Batch
+          <select name="batch" required><option value="8">Batch 8</option><option value="7">Batch 7</option></select>
+        </label>
+        <label>Nama misi
+          <input name="title" required minlength="4" maxlength="120" placeholder="Contoh: Cerita Hari Ke-15">
+        </label>
+        <label>Poin per laporan
+          <input name="points" type="number" required min="1" max="100" value="10">
+        </label>
+        <label>Maksimal klaim per Duta
+          <input name="maxClaims" type="number" required min="1" max="30" value="1">
+        </label>
+      </div>
+      <label>Petunjuk tugas &amp; link bukti (wajib)
+        <textarea name="description" required maxlength="1000" rows="4" placeholder="Contoh: Buat akun AGS dan login. Screenshot halaman profil yang menunjukkan nama atau email. Unggah screenshot ke Google Drive, atur akses pelihat untuk siapa saja yang memiliki link, lalu kirim link file."></textarea>
+        <small>Petunjuk ini tampil langsung pada form Tracker Duta. Sebutkan tugas, bukti yang harus terlihat, dan link yang harus dikirim (Drive, Instagram, TikTok, atau lainnya).</small>
+      </label>
+      <div class="mission-grid">
+        <label>Mulai (WIB, opsional)<input name="starts" type="datetime-local"></label>
+        <label>Tutup (WIB, opsional)<input name="ends" type="datetime-local"></label>
+      </div>
+      <div><button type="submit" class="btn btn-primary" id="missionCreateBtn">Terbitkan misi</button></div>
+    </form>
+  </div>
+  <div class="mission-panel">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+      <h3 style="margin:0;">Misi yang sudah dibuat</h3>
+      <button type="button" class="btn" id="missionRefreshBtn">Muat ulang</button>
+    </div>
+    <p id="missionStatus" style="font-size:12px;color:var(--ink-secondary);"></p>
+    <div id="missionList" style="display:grid;gap:10px;"></div>
+  </div>
+</section>
+
+<section id="view-taskrekap" class="tab-view hidden">
+  <div class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;">
+      <div>
+        <h3>Rekap Pengisi per Tugas</h3>
+        <p style="margin:6px 0 0;color:var(--ink-secondary);font-size:13px;">Pilih Masterclass, Experimental, atau judul tugas lain. Satu peserta tampil satu kali pada rekap; rincian semua laporan tersedia terpisah.</p>
+      </div>
+    </div>
+    <div class="task-rekap-controls">
+      <label>Batch <select id="taskRekapBatch"><option value="8">Batch 8</option><option value="7">Batch 7</option><option value="ALL">Semua batch &amp; belum terpetakan</option></select></label>
+      <label>Cari tugas <input id="taskRekapSearch" type="search" placeholder="Contoh: Masterclass, Experimental, atau nama misi"></label>
+      <label>Pilih tugas <select id="taskRekapTitle"><option value="">Tarik data live dahulu</option></select></label>
+      <button type="button" id="btnExportTaskCsv" class="btn btn-primary" disabled>Unduh Daftar Peserta (.csv)</button>
+      <button type="button" id="btnExportTaskDetailCsv" class="btn" disabled>Unduh Detail Laporan (.csv)</button>
+    </div>
+    <p id="taskRekapStatus" role="status" style="font-size:13px;color:var(--ink-secondary);margin:14px 0;"></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>No</th><th>Nama &amp; ID Duta</th><th>Divisi / Batch</th><th>Jumlah laporan</th><th>Terakhir isi (WIB)</th><th>Link bukti terakhir</th><th>Catatan</th></tr></thead>
+      <tbody id="taskRekapBody"></tbody>
+    </table></div>
+  </div>
+</section>
+<style>
+  .task-rekap-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+  .task-rekap-controls label{display:grid;gap:5px;min-width:160px;flex:1;font-size:12px;font-weight:700;}
+  .task-rekap-controls input,.task-rekap-controls select{min-height:42px;min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;color:var(--ink);background:var(--surface);}
+  #taskRekapBody td{vertical-align:top;}
+  @media(max-width:650px){.task-rekap-controls label,.task-rekap-controls button{width:100%;flex-basis:100%;}}
+</style>
+
+<section id="view-tracker" class="tab-view hidden">
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -1826,7 +1918,7 @@ function getMergedAllRoster() {
   // agar TIDAK tercampur ke Batch 7, sambil tetap menautkan as_id shadow ke baris resmi Batch 8.
   (liveRosterRecords || []).forEach(sr => {
     const code = String(sr.as_id || sr.code || '').trim();
-    if (!code || code === 'SYSTEM-MAINTENANCE') return;
+    if (!code || code === 'SYSTEM-MAINTENANCE' || /^AMA8-UJI-/i.test(code)) return;
     const emailLow = String(sr.bound_email || '').trim().toLowerCase();
     if (emailLow === 'demo@gmail.com') return;
 
@@ -2844,7 +2936,254 @@ document.addEventListener('click', e=>{
 },true);
 window.toggleBaCohortStatus=async()=>showToast('Mode audit read-only: perubahan status dinonaktifkan.');
 // Bind handlers only once all definitions and state have been initialized.
+let adminTrackerMissions = [];
+async function loadAdminTrackerMissions(){
+  if(!window.__verifiedAdminSession || !sb) return;
+  const status=$('#missionStatus');
+  if(status) status.textContent='Memuat misi...';
+  const {data,error}=await sb.from('ama_tracker_missions')
+    .select('id,batch_number,title,description,points,max_claims_per_duta,starts_at,ends_at,is_active,created_at')
+    .order('created_at',{ascending:false});
+  if(!window.__verifiedAdminSession) return;
+  if(error){
+    if(status) status.textContent='Gagal memuat katalog misi: '+error.message;
+    return;
+  }
+  adminTrackerMissions=data||[];
+  $('#tabBadgeMissions').textContent=String(adminTrackerMissions.length);
+  if(status) status.textContent=adminTrackerMissions.length+' misi tersimpan di Supabase.';
+  $('#missionList').innerHTML=adminTrackerMissions.length
+    ? adminTrackerMissions.map(m=>`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="min-width:0;flex:1 1 280px;">
+          <strong>${esc(m.title)}</strong>
+          <div style="font-size:12px;margin:4px 0;">Batch ${Number(m.batch_number)} · +${Number(m.points)} poin · maks. ${Number(m.max_claims_per_duta)} klaim · ${m.is_active?'Aktif':'Ditutup'}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);white-space:pre-wrap;">${esc(m.description||'')}</div>
+          <small>${m.starts_at?'Mulai '+esc(new Date(m.starts_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB':''}
+          ${m.ends_at?' · Tutup '+esc(new Date(m.ends_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB':''}</small>
+        </div>
+        <button type="button" class="btn" data-mission-toggle="${esc(m.id)}">${m.is_active?'Tutup misi':'Aktifkan lagi'}</button>
+      </div>`).join('')
+    : '<p style="font-size:13px;color:var(--ink-secondary);">Belum ada misi tambahan.</p>';
+}
+$('#missionCreateForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!window.__verifiedAdminSession || !sb) return;
+  const f=e.currentTarget;
+  const title=f.elements.title.value.trim();
+  const description=f.elements.description.value.trim();
+  const batch_number=Number(f.elements.batch.value);
+  const points=Number(f.elements.points.value);
+  const max_claims_per_duta=Number(f.elements.maxClaims.value);
+  const starts=f.elements.starts.value;
+  const ends=f.elements.ends.value;
+  if(!description){showToast('Tuliskan petunjuk tugas dan jenis link bukti terlebih dahulu.');return;}
+  if(title.length<4||title.length>120||![7,8].includes(batch_number)||!Number.isInteger(points)||points<1||points>100||
+     !Number.isInteger(max_claims_per_duta)||max_claims_per_duta<1||max_claims_per_duta>30||
+     (starts&&ends&&starts>=ends)){
+    showToast('Periksa nama, poin, batas klaim, dan jadwal misi.');return;
+  }
+  const btn=$('#missionCreateBtn');btn.disabled=true;
+  const toWib=v=>v?v+':00+07:00':null;
+  try {
+    const {error}=await sb.from('ama_tracker_missions').insert({
+      batch_number,title,description,points,max_claims_per_duta,
+      starts_at:toWib(starts),ends_at:toWib(ends),is_active:true,
+      created_by:window.__verifiedAdminSession.user.id
+    });
+    if(error) throw error;
+    f.reset();
+    showToast('Misi diterbitkan. Duta akan melihatnya saat membuka Tracker.');
+    await loadAdminTrackerMissions();
+  } catch(err){showToast('Gagal menambah misi: '+(err.message||err));}
+  finally{btn.disabled=false;}
+});
+$('#missionRefreshBtn')?.addEventListener('click',loadAdminTrackerMissions);
+$('#missionList')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-mission-toggle]');
+  if(!b||!window.__verifiedAdminSession) return;
+  const m=adminTrackerMissions.find(x=>x.id===b.dataset.missionToggle);
+  if(!m) return;
+  b.disabled=true;
+  const {error}=await sb.from('ama_tracker_missions').update({is_active:!m.is_active}).eq('id',m.id);
+  if(error) showToast('Gagal mengubah misi: '+error.message);
+  else {showToast(m.is_active?'Misi ditutup; laporan lama tetap tersimpan.':'Misi diaktifkan kembali.');await loadAdminTrackerMissions();}
+  b.disabled=false;
+});
+const _missionUnlockAdminPanel=unlockAdminPanel;
+unlockAdminPanel=function(session){_missionUnlockAdminPanel(session);loadAdminTrackerMissions();};
+const _missionLockAdminPanelNow=lockAdminPanelNow;
+lockAdminPanelNow=async function(){adminTrackerMissions=[];$('#missionList').replaceChildren();await _missionLockAdminPanelNow();};
+
 initSupabaseAdminAuthGate();
+</script>
+<script id="amaMissionEditor">
+(function(){
+  const f=document.getElementById('missionCreateForm'), list=document.getElementById('missionList'), btn=document.getElementById('missionCreateBtn');
+  if(!f||!list||!btn)return;
+  const heading=f.parentElement.querySelector('h3');
+  const types=['Link HTTPS sesuai petunjuk','Screenshot / Google Drive','Postingan Instagram','Video TikTok','Video YouTube','Dokumen / tautan lainnya'];
+  const label=document.createElement('label');label.textContent='Jenis bukti yang diminta (wajib)';
+  const type=document.createElement('select');type.name='proofType';type.required=true;types.forEach(v=>type.add(new Option(v,v)));label.append(type);
+  const hint=document.createElement('small');hint.textContent='Duta tetap wajib menempel link HTTPS. Jenis ini ditampilkan pada petunjuk misi, bukan pembatasan domain.';label.append(hint);
+  f.insertBefore(label,f.elements.description.closest('label'));
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent='Batal edit';cancel.hidden=true;cancel.style.marginLeft='8px';btn.after(cancel);
+  let editing=null,busy=false;
+  const prefix='Jenis bukti: ';
+  function unpack(desc){const s=String(desc||''),i=s.indexOf('\n');if(s.startsWith(prefix)&&i>=0&&types.includes(s.slice(prefix.length,i)))return [s.slice(prefix.length,i),s.slice(i+1)];return [types[0],s];}
+  function wib(v){if(!v)return '';const d=new Date(v);return Number.isFinite(d.getTime())?new Date(d.getTime()+7*3600000).toISOString().slice(0,16):'';}
+  function reset(){editing=null;f.reset();f.elements.batch.disabled=false;heading.textContent='Tambah misi Tracker';btn.textContent='Terbitkan misi';cancel.hidden=true;}
+  cancel.addEventListener('click',()=>{if(!busy)reset();});
+  function decorate(){for(const toggle of list.querySelectorAll('[data-mission-toggle]')){if(toggle.parentElement.querySelector('[data-mission-edit]'))continue;const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.dataset.missionEdit=toggle.dataset.missionToggle;edit.textContent='Edit misi';toggle.before(edit);}}
+  new MutationObserver(decorate).observe(list,{childList:true,subtree:true});decorate();
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-mission-edit]');if(!b||busy||!window.__verifiedAdminSession)return;const m=adminTrackerMissions.find(x=>x.id===b.dataset.missionEdit);if(!m)return;editing=m.id;f.elements.batch.value=String(m.batch_number);f.elements.batch.disabled=true;f.elements.title.value=m.title;f.elements.points.value=m.points;f.elements.maxClaims.value=m.max_claims_per_duta;f.elements.starts.value=wib(m.starts_at);f.elements.ends.value=wib(m.ends_at);const [kind,desc]=unpack(m.description);type.value=kind;f.elements.description.value=desc;heading.textContent='Edit misi Tracker';btn.textContent='Simpan perubahan';cancel.hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.title.focus();});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();e.stopImmediatePropagation();if(busy||!window.__verifiedAdminSession||!sb)return;
+    const session=window.__verifiedAdminSession,id=editing,m=id?adminTrackerMissions.find(x=>x.id===id):null;
+    if(id&&!m){showToast('Misi tidak ditemukan. Muat ulang katalog.');return;}
+    const title=f.elements.title.value.trim(),instructions=f.elements.description.value.trim(),kind=type.value;
+    const description=prefix+kind+'\n'+instructions,batch_number=Number(f.elements.batch.value),points=Number(f.elements.points.value),max_claims_per_duta=Number(f.elements.maxClaims.value),starts=f.elements.starts.value,ends=f.elements.ends.value;
+    if(!instructions||!types.includes(kind)||description.length>1000||title.length<4||title.length>120||![7,8].includes(batch_number)||!Number.isInteger(points)||points<1||points>100||!Number.isInteger(max_claims_per_duta)||max_claims_per_duta<1||max_claims_per_duta>30||(starts&&ends&&starts>=ends)||(m&&batch_number!==Number(m.batch_number))){showToast('Periksa petunjuk (maks. 1000 karakter termasuk jenis bukti), nama, poin, batas klaim dan jadwal.');return;}
+    const payload={title,description,points,max_claims_per_duta,starts_at:starts?starts+':00+07:00':null,ends_at:ends?ends+':00+07:00':null};
+    busy=true;btn.disabled=true;cancel.disabled=true;
+    try{const query=id?sb.from('ama_tracker_missions').update(payload).eq('id',id):sb.from('ama_tracker_missions').insert({...payload,batch_number,is_active:true,created_by:session.user.id});const {data,error}=await query.select('id').single();if(error||!data?.id)throw error||new Error('Penyimpanan belum terkonfirmasi');if(window.__verifiedAdminSession!==session)return;reset();showToast(id?'Misi diperbarui. Laporan sebelumnya tetap tersimpan.':'Misi diterbitkan.');await loadAdminTrackerMissions();}catch(err){showToast('Gagal menyimpan misi: '+(err.message||err));}finally{busy=false;btn.disabled=false;cancel.disabled=false;}
+  },true);
+  const priorLock=lockAdminPanelNow;lockAdminPanelNow=async function(){reset();return priorLock.apply(this,arguments);};
+})();
+</script>
+<script id="amaTaskRekap">
+(() => {
+  const $task = id => document.getElementById(id);
+  const nonTasks = /daily soulcheck|registrasi akun|asesmen kapsul|pretest|midtest|posttest/i;
+  const norm = value => String(value || '').trim().toLocaleLowerCase('id-ID').replace(/[’'\u200b-\u200d]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const isTask = row => row && !nonTasks.test(String(row.report_category || '')) && (String(row.activity_title || '').trim() || String(row.report_category || '').trim());
+  const keyFor = row => {
+    const title = String(row.activity_title || row.report_category || '').trim();
+    const master = /master\s*class/i.test(title);
+    const vol = title.match(/\bvol(?:ume)?[.\s-]*(\d+)\b/i);
+    if(master && vol) return 'masterclass:vol-' + vol[1];
+    const missionId = String(row.extra_meta?.mission_id || '').trim();
+    if(missionId && row.report_category === 'Laporan Misi Tambahan AMA-BUDDY') return 'mission:' + missionId;
+    return 'title:' + norm(title);
+  };
+  const labelFor = (key, rows) => key.startsWith('masterclass:vol-')
+    ? 'Masterclass · Vol. ' + key.slice('masterclass:vol-'.length)
+    : (rows[0]?.activity_title || rows[0]?.report_category || 'Tanpa judul');
+  const wib = value => {
+    const date = new Date(value || '');
+    return Number.isFinite(date.getTime())
+      ? date.toLocaleString('id-ID',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+      : String(value || '');
+  };
+  const escCell = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const safeUrl = value => {
+    try { const u = new URL(String(value || '').trim()); return u.protocol === 'https:' ? u.href : ''; }
+    catch { return ''; }
+  };
+  // Prevent spreadsheet formulas in imported user-entered text.
+  const csvCell = value => {
+    let s = String(value ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,' ');
+    if(/^[\s]*[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g,'""') + '"';
+  };
+  const rosterIndex = () => {
+    const roster = getMergedAllRoster();
+    const byCode = new Map(), byRef = new Map(), byEmail = new Map(), byName = new Map();
+    const put = (map,key,entry) => {if(!key)return; const list=map.get(key)||[];if(!list.includes(entry))list.push(entry);map.set(key,list);};
+    roster.forEach(entry => {
+      [entry.code,...(entry.linkedShadowCodes || [])].forEach(code => put(byCode,String(code || '').toUpperCase(),entry));
+      put(byRef,norm(entry.referral_code),entry);
+      put(byEmail,String(entry.email || '').trim().toLowerCase(),entry);
+      put(byName,norm(entry.name),entry);
+    });
+    return row => {
+      const id = String(row.extra_meta?.as_id || '').trim().toUpperCase();
+      const email = String(row.extra_meta?.verified_email || '').trim().toLowerCase();
+      const ref = norm(row.referral_code);
+      const name = norm(row.full_name);
+      for(const candidates of [byCode.get(id),byEmail.get(email),byRef.get(ref),byName.get(name)]){
+        if(candidates?.length===1) return candidates[0];
+      }
+      return null; // An ambiguous name/referral must never be assigned to another participant.
+    };
+  };
+  let options = new Map(), chosenRows = [], people = [];
+  const eligible = () => lastLiveSyncSucceeded && !window.__syncInProgress && !!window.__verifiedAdminSession;
+  function render() {
+    const batch=$task('taskRekapBatch').value, search=norm($task('taskRekapSearch').value);
+    const selector=$task('taskRekapTitle'), previous=selector.value;
+    const matchRoster=eligible()?rosterIndex():()=>null;
+    const rows=eligible()?liveTrackerRecords.filter(isTask).map(row=>({row,person:matchRoster(row)}))
+      .filter(({person})=>batch==='ALL'||String(person?.batch_number)===batch):[];
+    options=new Map();
+    for(const item of rows){const key=keyFor(item.row);if(!options.has(key))options.set(key,[]);options.get(key).push(item);}
+    if(eligible()){
+      for(const mission of adminTrackerMissions){
+        if(batch!=='ALL' && String(mission.batch_number)!==batch) continue;
+        const key='mission:'+mission.id;
+        if(!options.has(key)) options.set(key,[]);
+      }
+    }
+    const candidates=[...options.entries()].map(([key,items])=>({
+      key,items,title:key.startsWith('mission:') ? (adminTrackerMissions.find(m=>'mission:'+m.id===key)?.title || labelFor(key,items.map(x=>x.row))) : labelFor(key,items.map(x=>x.row))
+    })).filter(x=>!search || norm(x.title).includes(search)).sort((a,b)=>a.title.localeCompare(b.title,'id'));
+    selector.replaceChildren(new Option(eligible()?'Pilih tugas untuk melihat peserta':'Tarik data live dahulu',''));
+    for(const item of candidates)selector.add(new Option(item.title+' ('+item.items.length+' laporan)',item.key));
+    if(candidates.some(x=>x.key===previous))selector.value=previous;
+    const key=selector.value, selected=options.get(key)||[];
+    chosenRows=selected.slice().sort((a,b)=>new Date(a.row.created_at)-new Date(b.row.created_at));
+    const byPerson=new Map();
+    for(const item of chosenRows){
+      const {row,person}=item;
+      const who=person?.code || (row.user_id ? 'user:'+row.user_id : 'laporan:'+row.id);
+      if(!byPerson.has(who))byPerson.set(who,{person,rows:[]});
+      byPerson.get(who).rows.push(row);
+    }
+    people=[...byPerson.values()].sort((a,b)=>String(a.person?.name||a.rows[0].full_name).localeCompare(String(b.person?.name||b.rows[0].full_name),'id'));
+    $task('tabBadgeTaskRekap').textContent=eligible()?String(options.size):'0';
+    $task('taskRekapStatus').textContent=!eligible()
+      ? 'Data belum terverifikasi. Masuk sebagai admin dan tarik data live Supabase.'
+      : !key ? 'Pilih tugas. Judul Masterclass dengan volume yang sama digabung otomatis; laporan asli tetap tersedia.'
+      : people.length+' peserta / '+chosenRows.length+' laporan. Data ini membuktikan laporan diterima; poin resmi tetap mengikuti rekap penilaian.';
+    $task('btnExportTaskCsv').disabled=!eligible()||!key||!chosenRows.length;
+    $task('btnExportTaskDetailCsv').disabled=!eligible()||!key||!chosenRows.length;
+    $task('taskRekapBody').innerHTML=people.length?people.map(({person,rows},i)=>{
+      const last=rows[rows.length-1],url=safeUrl(last.proof_link);
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+escCell(person?.name||last.full_name)+'</strong><br><small>'+escCell(person?.code||last.extra_meta?.as_id||'ID belum terpetakan')+'</small></td><td>'+escCell(person?.team||last.team_name)+'<br>Batch '+escCell(person?.batch_number||'?')+'</td><td>'+rows.length+'</td><td>'+escCell(wib(last.created_at))+'</td><td>'+(url?'<a href="'+escCell(url)+'" target="_blank" rel="noopener noreferrer">Buka bukti</a>':'Tidak ada link HTTPS')+'</td><td>'+escCell(rows.length>1?'Laporan berulang: cek rincian':person?'Terpetakan ke roster':'Perlu cocokkan identitas')+'</td></tr>';
+    }).join(''):'<tr><td colspan="7">Belum ada peserta untuk pilihan ini.</td></tr>';
+  }
+  function download(mode){
+    if(!eligible() || !chosenRows.length || !$task('taskRekapTitle').value){showToast('Tarik data live dan pilih tugas yang memiliki laporan terlebih dahulu.');return;}
+    const key=$task('taskRekapTitle').value,batch=$task('taskRekapBatch').value;
+    const header=mode==='people'
+      ? ['No','Batch','Nama Duta','AS_ID','Divisi','Kode Referral','Email Roster','Tugas','Jumlah Laporan','Pertama Isi (WIB)','Terakhir Isi (WIB)','Link Bukti Terakhir','Catatan']
+      : ['No','Batch','Nama Duta','AS_ID','Divisi','Tugas','Kategori Asli','Judul Asli','Waktu Isi (WIB)','Link Bukti','Refleksi','Poin Dikirim (Belum Diverifikasi)','ID Laporan'];
+    const title=$task('taskRekapTitle').selectedOptions[0]?.textContent?.replace(/\s*\(\d+ laporan\)$/,'')||key;
+    const data=mode==='people'?people.map(({person,rows},i)=>{
+      const first=rows[0],last=rows[rows.length-1];
+      return [i+1,person?.batch_number||'',person?.name||last.full_name,person?.code||last.extra_meta?.as_id||'',person?.team||last.team_name,person?.referral_code||last.referral_code,person?.email||'',title,rows.length,wib(first.created_at),wib(last.created_at),safeUrl(last.proof_link),rows.length>1?'Ada laporan berulang; periksa detail':person?'Terpetakan':'Identitas perlu diperiksa'];
+    }):chosenRows.map(({person,row},i)=>[i+1,person?.batch_number||'',person?.name||row.full_name,person?.code||row.extra_meta?.as_id||'',person?.team||row.team_name,title,row.report_category,row.activity_title,wib(row.created_at),safeUrl(row.proof_link),row.reflection_text,row.points_awarded,row.id]);
+    const csv='\uFEFF'+[header,...data].map(row=>row.map(csvCell).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;
+    a.download='AMA_REKAP_'+(mode==='people'?'PESERTA_':'DETAIL_')+'BATCH_'+batch+'_'+norm(title).replace(/\s+/g,'_').slice(0,65)+'.csv';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    showToast('Rekap '+data.length+' baris berhasil diunduh untuk '+title+'.');
+  }
+  $task('taskRekapBatch').addEventListener('change',render);
+  $task('taskRekapSearch').addEventListener('input',render);
+  $task('taskRekapTitle').addEventListener('change',render);
+  $task('btnExportTaskCsv').addEventListener('click',()=>download('people'));
+  $task('btnExportTaskDetailCsv').addEventListener('click',()=>download('detail'));
+  auditExportIds.add('btnExportTaskCsv');
+  auditExportIds.add('btnExportTaskDetailCsv');
+  const oldRender=renderAllViews;
+  renderAllViews=function(){const result=oldRender.apply(this,arguments);render();return result;};
+  const oldMissionLoad=loadAdminTrackerMissions;
+  loadAdminTrackerMissions=async function(){const result=await oldMissionLoad.apply(this,arguments);render();return result;};
+  const oldLock=lockAdminPanelNow;
+  lockAdminPanelNow=async function(){const result=await oldLock.apply(this,arguments);options.clear();chosenRows=[];people=[];render();return result;};
+  render();
+})();
 </script>
 </body>
 </html>
