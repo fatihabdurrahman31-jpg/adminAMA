@@ -462,8 +462,8 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
 <div id="adminLoginOverlay">
   <div class="admin-lock-card">
     <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4F46E5;">AwareMind Indonesia · Admin Panel</div>
-    <h2>Masuk Admin Monitor</h2>
-    <p>Masuk dengan akun admin atau PJ HR yang sudah ditugaskan. Gunakan email terverifikasi milikmu.</p>
+    <h2 id="adminAuthTitle">Masuk Admin Monitor</h2>
+    <p id="adminAuthHint">Masuk dengan akun admin atau PJ HR yang sudah ditugaskan. Gunakan email terverifikasi milikmu.</p>
     <form id="adminLockForm" autocomplete="on" onsubmit="return false">
       <div style="margin-bottom:10px;">
         <label for="adminLockEmailInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Email pengurus</label>
@@ -475,11 +475,15 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
         <input type="password" id="adminLockPasswordInput" placeholder="Masukkan password akunmu" autocomplete="current-password" required
                style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
       </div>
+      <div id="staffConfirmPasswordWrap" hidden style="margin-bottom:12px;">
+        <label for="staffConfirmPassword" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Ulangi password baru</label>
+        <input type="password" id="staffConfirmPassword" autocomplete="new-password" placeholder="Ulangi password" style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
+      </div>
       <div id="adminLockError" role="status" aria-live="polite" style="min-height:18px;font-size:12.5px;font-weight:600;color:#dc2626;margin-bottom:10px;"></div>
-      <button type="submit" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#4F46E5;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;">Masuk Admin Panel</button>
+      <button type="submit" id="btnAdminAuthSubmit" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#4F46E5;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;">Masuk Admin Panel</button>
       <button type="button" id="btnAdminSendMagicLink" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;">Kirim Magic Link / OTP ke Email pengurus</button>
       <button type="button" id="btnRegisterStaff" style="width:100%;margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#312E81;font-weight:800;font-size:14px;cursor:pointer;">Daftar akun pengurus</button>
-      <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#64748b;">Belum punya akun? Isi email milikmu dan password baru (minimal 8 karakter), lalu pilih Daftar akun pengurus. Setelah email terverifikasi, minta admin memberi akses PJ.</p>
+      <p id="adminAuthHelp" style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#64748b;">Belum punya akun? Pilih Daftar akun pengurus. Setelah email terverifikasi, minta admin memberi akses PJ.</p>
       <noscript><p>Aktifkan JavaScript agar dapat mendaftar dan masuk.</p></noscript>
     </form>
     <script>
@@ -1833,7 +1837,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6.4-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.5-HR';
 
 
 
@@ -2634,24 +2638,55 @@ function initSupabaseAdminAuthGate() {
     });
   }
 
-  const register=$('#btnRegisterStaff');
+  const register=$('#btnRegisterStaff'), submit=$('#btnAdminAuthSubmit'), confirmPw=$('#staffConfirmPassword');
+  let registerMode=false, signupBusy=false, signupUncertain=false;
+  const status=(message)=>{$('#adminLockError').textContent=message;};
+  function setRegisterMode(on){
+    registerMode=on;
+    $('#adminAuthTitle').textContent=on?'Daftar akun pengurus':'Masuk Admin Monitor';
+    $('#adminAuthHint').textContent=on?'Buat akun dengan email pribadi yang sama dengan email penugasan PJ.':'Masuk dengan akun admin atau PJ HR yang sudah ditugaskan. Gunakan email terverifikasi milikmu.';
+    $('#adminAuthHelp').textContent=on?'Pendaftaran hanya membuat akun, bukan akses admin. Setelah verifikasi email, admin memberi penugasan PJ.':'Belum punya akun? Pilih Daftar akun pengurus. Setelah email terverifikasi, minta admin memberi akses PJ.';
+    $('#staffConfirmPasswordWrap').hidden=!on;
+    confirmPw.required=on;confirmPw.value='';
+    pwInput.value='';pwInput.autocomplete=on?'new-password':'current-password';pwInput.placeholder=on?'Minimal 8 karakter':'Masukkan password akunmu';
+    otpBtn.hidden=on;submit.textContent=on?'Buat akun pengurus':'Masuk Admin Panel';
+    register.textContent=on?'Kembali ke halaman masuk':'Daftar akun pengurus';
+    status('');
+  }
   register.dataset.ready='1';
-  register.addEventListener('click',async()=>{
-    if(!sb?.auth){$('#adminLockError').textContent='Layanan login belum siap. Muat ulang halaman dan periksa koneksi.';return}
-    if(!form?.reportValidity())return;
-    const email=String($('#adminLockEmailInput').value).trim().toLowerCase(),password=$('#adminLockPasswordInput').value;
-    if(password.length<8){$('#adminLockError').textContent='Gunakan password minimal 8 karakter untuk akun baru.';return}
-    if(register.disabled)return;
-    const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
-    $('#adminLockError').textContent='Mendaftarkan akun pengurus…';
+  register.addEventListener('click',()=>{if(!signupBusy&&!signupUncertain)setRegisterMode(!registerMode)});
+  async function doStaffSignup(){
+    if(signupBusy||signupUncertain)return;
+    if(!sb?.auth){status('Layanan login belum siap. Muat ulang halaman dan periksa koneksi.');return}
+    const email=String($('#adminLockEmailInput').value).trim().toLowerCase(), password=pwInput.value;
+    if(!email||!$('#adminLockEmailInput').validity.valid){status('Masukkan alamat email yang valid.');return}
+    if(password.length<8){status('Gunakan password minimal 8 karakter.');return}
+    if(password!==confirmPw.value){status('Kedua password belum sama.');return}
+    signupBusy=true;submit.disabled=true;register.disabled=true;status('Mendaftarkan akun pengurus…');
+    let timeout;
     try{
-      const {error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/'}});
+      const {data,error}=await Promise.race([
+        sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/'}}),
+        new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Object.assign(new Error('Waktu tunggu habis'),{code:'signup_timeout'})),25000)})
+      ]);
       if(error)throw error;
-      $('#adminLockPasswordInput').value='';
-      $('#adminLockError').textContent='Permintaan pendaftaran diterima. Periksa inbox untuk verifikasi jika diminta. Setelah terverifikasi, minta admin memberi penugasan untuk email yang sama. Jika akun sudah ada, gunakan Masuk atau Magic Link.';
-    }catch(err){$('#adminLockError').textContent='Pendaftaran belum berhasil: '+(err.message||err)}
-    finally{buttons.forEach(b=>b.disabled=false)}
-  });
+      setRegisterMode(false);
+      status(data?.session?'Permintaan akun diterima. Minta admin memberi penugasan untuk email ini, lalu masuk.':'Permintaan pendaftaran diterima. Periksa inbox dan spam untuk verifikasi. Jika akun sudah ada, gunakan Masuk atau Magic Link. Setelah terverifikasi, minta penugasan PJ.');
+    }catch(err){
+      const code=String(err?.code||''),msg=String(err?.message||'');
+      if(code==='signup_timeout'){
+        signupUncertain=true;status('Belum ada kepastian dari server setelah 25 detik. Cek inbox dan minta admin cek akun sebelum mengulang. Muat ulang halaman untuk melanjutkan.');
+      }else if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||err?.status===429){
+        status('Batas pengiriman email/permintaan tercapai. Tunggu sebelum mencoba lagi atau hubungi admin.');
+      }else if(code==='user_already_exists'||code==='email_exists'||/already registered/i.test(msg)){
+        setRegisterMode(false);status('Akun sudah terdaftar. Gunakan Masuk atau Magic Link.');
+      }else if(/smtp|sending|email address not authorized|email.*not authorized/i.test(msg)){
+        status('Email verifikasi belum berhasil dikirim. Hubungi admin untuk memeriksa pengiriman email Supabase.');
+      }else{
+        status('Pendaftaran belum berhasil: '+(msg||'Periksa koneksi dan coba lagi.'));
+      }
+    }finally{clearTimeout(timeout);signupBusy=false;submit.disabled=signupUncertain;register.disabled=signupUncertain}
+  }
 
   // Sembunyikan tombol ganti password lokal lama (diganti manajemen akun di Supabase Auth)
   if ($('#btnChangeAdminPw')) $('#btnChangeAdminPw').style.display = 'none';
@@ -2669,6 +2704,7 @@ function initSupabaseAdminAuthGate() {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if(registerMode){await doStaffSignup();return;}
     const email = String($('#adminLockEmailInput')?.value || '').trim().toLowerCase();
     const password = String($('#adminLockPasswordInput')?.value || '');
     if (!email || !password) {
@@ -3289,7 +3325,7 @@ function dashboardPJ(){
 async function staff(args={}){
  const session=window.__verifiedAdminSession;if(!session)return;
  const {data,error}=args.division==='ALL'?await sb.rpc('ama_hr_all_teams',{mail:args.mail,cohort:args.cohort,op:args.op}):await sb.rpc('ama_hr_panel',args);if(session!==window.__verifiedAdminSession)return;
- if(error){showToast('Permintaan gagal. Cek email terverifikasi dan akses admin.');return}
+ if(error){showToast(error.code==='P0002'?'Akun PJ belum terdaftar atau email belum terverifikasi. Minta PJ daftar dahulu.':'Permintaan gagal. Cek akses admin dan koneksi.');return}
  const box=$('#staffRows');box.textContent='';const scopes=data.scopes||[];const combined=scopes.filter((s,i)=>scopes.findIndex(x=>x.email===s.email&&x.batch===s.batch)===i&&scopes.filter(x=>x.email===s.email&&x.batch===s.batch).length===4).map(s=>({...s,team:'ALL'}));for(const s of [...combined,...scopes]){
  const a=document.createElement('article');a.textContent=s.email+' · '+(s.team==='ALL'?'Semua tim':s.team)+' · Batch '+s.batch;
  const b=document.createElement('button');b.className='btn';b.textContent=s.team==='ALL'?'Cabut semua tim':'Cabut';b.onclick=()=>{if(confirm('Cabut penugasan '+s.email+' untuk '+s.team+' Batch '+s.batch+'?'))staff({op:'revoke',mail:s.email,cohort:s.batch,division:s.team})};a.append(b);box.append(a)}
