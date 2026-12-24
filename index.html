@@ -1819,7 +1819,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.1-HR';
 
 
 
@@ -3271,7 +3271,7 @@ function startHR(data,preview=false){
  const style=document.createElement('style');style.textContent=`
  .hrShell{display:grid;grid-template-columns:214px minmax(0,1fr);min-height:85vh}.hrSide{padding:28px 18px;background:white;border-right:1px solid #e6e1ec}.hrSide strong{display:block;padding:0 12px 20px;font-size:14px}.hrSide button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#655b70;padding:13px;border-radius:10px;margin-bottom:5px;font-family:inherit;font-weight:600;font-size:14px}.hrSide button.on{color:#553277;background:#eee7f6}.hrSide small{display:block;padding:20px 12px;color:#81718d;font-size:12px;line-height:1.6}
  .hrContent{padding:30px;min-width:0}.hrIntro{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}.hrIntro h1{font:700 32px Georgia,serif;color:#362442;margin:0 0 6px}.hrIntro p{font-size:14px;color:#7d7086;margin:0}.hrMetric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.hrMetric button{padding:20px;text-align:left;background:white;border:1px solid #e5dfeb;border-radius:15px;color:#6c5e78}.hrMetric b{display:block;font-size:29px;color:#392648;margin-top:9px}
- .hrBox{background:white;border:1px solid #e5dfeb;border-radius:16px;padding:22px;margin-bottom:20px;min-width:0}.hrBox h2{font:700 22px Georgia,serif;color:#382449;margin:0 0 14px}.hrFilters{display:grid;grid-template-columns:190px minmax(170px,1fr) 170px;gap:12px;margin-bottom:17px}.hrFilters input,.hrFilters select,.hrScope{width:100%;padding:11px;border:1px solid #ded6e7;border-radius:10px;font:inherit;background:white;min-width:0}.hrGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px}.hrRow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f0ebf4;padding:15px 0;font-size:14px}.hrRow small{display:block;color:#84728f;margin-top:6px}.hrActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hrTag{border-radius:99px;padding:5px 9px;background:#f2eafa;color:#6b4090;font-size:12px;white-space:nowrap}.hrTag.approved{background:#e6f4ed;color:#246345}.hrTag.rejected{background:#f9e7e9;color:#9e3c48}.hrTag.revision{background:#fff0df;color:#946025}.hrTable{overflow:auto}.hrTable table{width:100%;min-width:720px;border-collapse:collapse}.hrTable th{background:#f8f5fb;color:#786782;font-size:12px;padding:11px;text-align:left}.hrTable td{padding:13px 11px;border-bottom:1px solid #eee9f3;font-size:14px}.hrTable td small{display:block;color:#8b7a94;font-size:12px;margin-top:5px}.hrHelp{font-size:13px;color:#81718d;line-height:1.65}.hrPager{display:flex;gap:12px;justify-content:flex-end;align-items:center;padding-top:16px;font-size:13px}.hrError{color:#9e3c48;font-size:14px}.hrBox button,.hrBox a{white-space:nowrap}.hrEmpty{padding:36px 10px;text-align:center;color:#8c7d96}
+ .hrBox{background:white;border:1px solid #e5dfeb;border-radius:16px;padding:22px;margin-bottom:20px;min-width:0}.hrBox h2{font:700 22px Georgia,serif;color:#382449;margin:0 0 14px} .hrFilters{display:grid;grid-template-columns:minmax(190px,1fr) minmax(160px,1fr);gap:12px;margin-bottom:17px}.hrFilters input,.hrFilters select,.hrScope{width:100%;padding:11px;border:1px solid #ded6e7;border-radius:10px;font:inherit;background:white;min-width:0}.hrGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px}.hrRow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f0ebf4;padding:15px 0;font-size:14px}.hrRow small{display:block;color:#84728f;margin-top:6px}.hrActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hrTag{border-radius:99px;padding:5px 9px;background:#f2eafa;color:#6b4090;font-size:12px;white-space:nowrap}.hrTag.approved{background:#e6f4ed;color:#246345}.hrTag.rejected{background:#f9e7e9;color:#9e3c48}.hrTag.revision{background:#fff0df;color:#946025}.hrTable{overflow:auto}.hrTable table{width:100%;min-width:720px;border-collapse:collapse}.hrTable th{background:#f8f5fb;color:#786782;font-size:12px;padding:11px;text-align:left}.hrTable td{padding:13px 11px;border-bottom:1px solid #eee9f3;font-size:14px}.hrTable td small{display:block;color:#8b7a94;font-size:12px;margin-top:5px}.hrHelp{font-size:13px;color:#81718d;line-height:1.65}.hrPager{display:flex;gap:12px;justify-content:flex-end;align-items:center;padding-top:16px;font-size:13px}.hrError{color:#9e3c48;font-size:14px}.hrBox button,.hrBox a{white-space:nowrap}.hrEmpty{padding:36px 10px;text-align:center;color:#8c7d96}
  @media(max-width:900px){.hrShell{grid-template-columns:1fr}.hrSide{padding:12px;border-right:0;border-bottom:1px solid #e5dfeb;display:flex;overflow:auto;gap:4px}.hrSide strong,.hrSide small{display:none}.hrSide button{width:auto;white-space:nowrap}.hrContent{padding:18px}.hrMetric{grid-template-columns:repeat(2,1fr)}.hrGrid{grid-template-columns:1fr}.hrFilters{grid-template-columns:1fr}.hrIntro{align-items:start;flex-direction:column}.hrScope{max-width:100%}.hrRow{align-items:start}}
  `;document.head.append(style);
  $('header').innerHTML='<strong>AMA-BUDDY <span style="font-weight:400;color:#9989a6">/ Ruang kerja HR</span></strong><div class="hrActions"><button class="btn" id="hrTutorialOpen">Panduan</button><button class="btn" id="hrRefresh">Segarkan data</button>'+(preview?'<button class="btn" id="hrBackAdmin">Kembali ke Admin</button>':'')+'<button class="btn" id="hrExit">Keluar</button></div>';
@@ -3281,16 +3281,56 @@ function startHR(data,preview=false){
  $('#hrExit').onclick=async()=>{live=false;main.replaceChildren();await sb.auth.signOut({scope:'local'});location.reload()};
  const team=$('#hrTeam');for(const batch of [8,7])if(data.scopes.filter(x=>x.batch===batch).length===4)team.add(new Option('Semua tim · Batch '+batch,'ALL'+batch));
  for(const s of data.scopes)team.add(new Option(s.team+' · Batch '+s.batch,s.team+s.batch));
- let view=0,search='',status='',task='',page=0,dir=null,dirError='',busy=false,dirToken=0,updated=new Date(),renderTimer;
+ let view=0,search='',status='',task='',dimension='',page=0,dir=null,dirError='',busy=false,dirToken=0,updated=new Date(),renderTimer;
  const label=d=>({approved:'Valid',rejected:'Ditolak',revision:'Perlu perbaikan',pending:'Belum ditinjau'}[d]||'Belum ditinjau');
  const state=r=>r.review_decision||'pending',scoped=r=>r.team+r.batch_number===team.value||'ALL'+r.batch_number===team.value;
  const all=()=>data.reports.filter(scoped),people=()=>dir?.filter(scoped)||[],wib=v=>new Date(v).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
+ const dimensions=[
+ ['onboarding','Wajib · Kehadiran Onboarding','wajib'],
+ ['video','Wajib · Video Promosi Growth Space','wajib'],
+ ['journey','Wajib · Final Journey Post','wajib'],
+ ['final','Wajib · Final Group Project','wajib'],
+ ['mandatory','Misi wajib lainnya / riwayat Batch 7','wajib'],
+ ['event','Bonus · Kehadiran sesi & event','bonus'],
+ ['initiative','Bonus · Konten inisiatif & kreatif','bonus'],
+ ['promotion','Bonus · Promosi kegiatan','bonus'],
+ ['referral','Bonus · Referral','bonus'],
+ ['narasi','Bonus · Lomba Narasi','bonus'],
+ ['morning','Bonus · Mindful Morning','bonus'],
+ ['fast','Bonus · Fast-Task PR','bonus'],
+ ['challenge','Tantangan mingguan / Estafet Oprec','bonus'],
+ ['mission','Misi tambahan dari admin','lain'],
+ ['captain','Laporan Mind-Captain','lain'],
+ ['other','Laporan lain yang perlu dicocokkan','lain']];
+ function dimensionOf(r){
+ const cat=String(r.report_category||'').toLowerCase();
+ if(r.mission||cat.includes('misi tambahan'))return 'mission';
+ if(cat.includes('video promosi awaremind'))return 'video';
+ if(cat.includes('final journey'))return 'journey';
+ if(cat.includes('proyek akhir')||cat.includes('final project'))return 'final';
+ if(cat.includes('mindful morning'))return 'morning';
+ if(cat.includes('fast-task'))return 'fast';
+ if(cat.includes('lomba narasi'))return 'narasi';
+ if(cat.includes('kode referral'))return 'referral';
+ if(cat.includes('inisiatif'))return 'initiative';
+ if(cat.includes('promosi kegiatan'))return 'promotion';
+ if(cat.includes('mind-captain'))return 'captain';
+ if(cat.includes('tantangan mingguan'))return 'challenge';
+ if(cat.includes('misi wajib'))return 'mandatory';
+ if(cat.includes('kehadiran sesi zoom'))return /onboarding/i.test(r.activity_title||'')?'onboarding':'event';
+ if(cat.includes('sesi tambahan')||cat.includes('event publik'))return 'event';
+ return 'other';
+ }
+ function dimensionOptions(){
+ const counts=new Map();for(const row of all()){const key=dimensionOf(row);counts.set(key,(counts.get(key)||0)+1)}
+ return '<option value="">Semua dimensi penilaian</option>'+['wajib','bonus','lain'].map(group=>'<optgroup label="'+({wajib:'Misi wajib',bonus:'Misi bonus',lain:'Lainnya'}[group])+'">'+dimensions.filter(d=>d[2]===group).map(d=>'<option value="'+d[0]+'"'+(dimension===d[0]?' selected':'')+'>'+esc(d[1])+' ('+(counts.get(d[0])||0)+')</option>').join('')+(group==='wajib'?'<option disabled>Daily SoulCheck · otomatis, tanpa bukti</option>':'')+'</optgroup>').join('');
+ }
  function missionKey(r){const t=r.activity_title||r.report_category,v=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(t);return r.mission?'mission:'+r.mission:v?'Masterclass Vol. '+v[1]:normStr(t)}
- function groups(){const g=new Map();for(const r of all()){const k=missionKey(r);if(!g.has(k))g.set(k,{title:k.startsWith('Masterclass')?k:r.activity_title||r.report_category,rows:[]});g.get(k).rows.push(r)}return g}
+ function groups(){const g=new Map();for(const r of all().filter(r=>!dimension||dimensionOf(r)===dimension)){const k=missionKey(r);if(!g.has(k))g.set(k,{title:k.startsWith('Masterclass')?k:r.activity_title||r.report_category,rows:[]});g.get(k).rows.push(r)}return g}
  const tag=r=>'<span class="hrTag '+esc(state(r))+'">'+label(state(r))+'</span>';
  const evidence=r=>/^https:\/\//i.test(r.proof_link)?'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(r.proof_link)+'">Buka bukti ↗</a>':'<span class="hrHelp">Bukti belum tersedia</span>';
  function table(rows,headers,build){return '<div class="hrTable"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(build).join('')+'</tbody></table></div>'}
- function nav(n){view=n;page=0;search='';status='';task='';draw()}
+ function nav(n){view=n;page=0;search='';status='';task='';dimension='';draw()}
  const metric=(name,value,to)=>'<button data-open="'+to+'">'+name+'<b>'+value+'</b></button>';
  function draw(){
  const records=all(),members=people(),g=groups(),pending=records.filter(x=>state(x)==='pending');
@@ -3302,11 +3342,11 @@ function startHR(data,preview=false){
  if(view===0){
  content='<div class="hrMetric">'+metric('Peserta dalam cakupan',dir?members.length:'—',2)+metric('Laporan tugas',records.length,1)+metric('Menunggu validasi',pending.length,1)+metric('Laporan valid',records.filter(x=>state(x)==='approved').length,1)+'</div><div class="hrGrid"><section class="hrBox"><h2>Mulai dari laporan yang belum diperiksa</h2><p class="hrHelp">Buka bukti, cocokkan dengan petunjuk misi, lalu simpan keputusan. Penilaian mengikuti poin rubrik.</p>'+pending.slice(0,5).map(r=>'<div class="hrRow"><div><b>'+esc(r.full_name)+'</b><small>'+esc(r.activity_title||r.report_category)+' · '+esc(r.team)+'</small></div><button class="btn" data-score="'+esc(r.id)+'">Periksa</button></div>').join('')+(pending.length?'':'<div class="hrEmpty">Tidak ada tugas yang menunggu validasi.</div>')+'<button class="btn btn-primary" data-open="1">Buka daftar validasi →</button></section><aside><section class="hrBox"><h2>Alur kerja hari ini</h2><div class="hrRow">1. Validasi bukti tugas</div><div class="hrRow">2. Cek pencapaian setiap peserta</div><div class="hrRow">3. Unduh rekap kegiatan</div><div class="hrRow">4. Siapkan data dokumen</div></section><section class="hrBox"><h2>Perlu dicocokkan</h2><p class="hrHelp">Beberapa laporan lama belum terhubung ke akun. Jika jumlah berbeda dari rekap admin, minta admin memeriksa identitas sebelum menetapkan hasil akhir. Diary tidak memerlukan unggahan.</p></section></aside></div>';
  }else{
- content='<section class="hrBox"><div class="hrFilters"><select id="hrTask" aria-label="Kegiatan"><option value="">Semua kegiatan</option>'+[...g].map(([k,v])=>'<option value="'+esc(k)+'"'+(task===k?' selected':'')+'>'+esc(v.title)+'</option>').join('')+'</select><input id="hrSearch" type="search" placeholder="Cari nama, kode Duta atau kegiatan" value="'+esc(search)+'"><select id="hrStatusFilter"><option value="">Semua status tugas</option>'+['pending','approved','revision','rejected'].map(k=>'<option value="'+k+'"'+(status===k?' selected':'')+'>'+label(k)+'</option>').join('')+'</select></div><div id="hrResults"></div></section>';
+ content='<section class="hrBox"><p class="hrHelp">Pilih dimensi rubrik untuk memeriksa tugas sejenis. Judul karya peserta tetap tersedia di tabel. Daily SoulCheck dihitung otomatis tanpa validasi unggahan.</p><div class="hrFilters"><select id="hrDimension" aria-label="Dimensi penilaian">'+dimensionOptions()+'</select><select id="hrTask" aria-label="Kegiatan"'+(!['event','mission'].includes(dimension)?' disabled':'')+'><option value="">'+(['event','mission'].includes(dimension)?'Semua kegiatan dalam dimensi':'Judul karya tersedia di tabel')+'</option>'+(['event','mission'].includes(dimension)?[...g].map(([k,v])=>'<option value="'+esc(k)+'"'+(task===k?' selected':'')+'>'+esc(v.title)+'</option>').join(''):'')+'</select><input id="hrSearch" type="search" placeholder="Cari nama, kode Duta atau kegiatan" value="'+esc(search)+'"><select id="hrStatusFilter"><option value="">Semua status tugas</option>'+['pending','approved','revision','rejected'].map(k=>'<option value="'+k+'"'+(status===k?' selected':'')+'>'+label(k)+'</option>').join('')+'</select></div><div id="hrResults"></div></section>';
  }
  $('#hrPage').innerHTML=content;if(view)results();
  }
- function matches(r){return (!task||missionKey(r)===task)&&(!status||state(r)===status)&&(!search||normStr([r.full_name,r.code,r.activity_title,r.report_category,r.team].join(' ')).includes(normStr(search)))}
+ function matches(r){return (!dimension||dimensionOf(r)===dimension)&&(!task||missionKey(r)===task)&&(!status||state(r)===status)&&(!search||normStr([r.full_name,r.code,r.activity_title,r.report_category,r.team].join(' ')).includes(normStr(search)))}
  function results(){
  const target=$('#hrResults');if(!target)return;let filtered=all().filter(matches),total=0,body='',footer='';
  if([1,3].includes(view)){
@@ -3316,7 +3356,7 @@ function startHR(data,preview=false){
  page=Math.min(page,Math.max(0,Math.ceil(total/25)-1));body+=table(filtered.slice(page*25,(page+1)*25),['Peserta','Tugas','Poin laporan','Status','Tindakan'],r=>'<tr><td><b>'+esc(r.full_name)+'</b><small>'+esc(r.code)+' · '+esc(r.team)+'</small></td><td>'+esc(r.activity_title||r.report_category)+'<small>'+esc(wib(r.created_at))+' WIB</small></td><td>'+Number(r.points_awarded||0)+'</td><td>'+tag(r)+'</td><td><div class="hrActions">'+evidence(r)+'<button class="btn btn-primary" data-score="'+esc(r.id)+'">Validasi</button><button class="btn" data-note="'+esc(r.id)+'">Catatan ('+Number(r.notes||0)+')</button></div></td></tr>');
  }else{
  const rmap=new Map();for(const r of all()){if(!rmap.has(r.code))rmap.set(r.code,[]);rmap.get(r.code).push(r)}
- let list=people().filter(p=>(!search||normStr([p.full_name,p.code,p.email,p.referral_code].join(' ')).includes(normStr(search)))&&(!task&&!status||(rmap.get(p.code)||[]).some(matches)));
+ let list=people().filter(p=>(!search||normStr([p.full_name,p.code,p.email,p.referral_code].join(' ')).includes(normStr(search)))&&(!dimension&&!task&&!status||(rmap.get(p.code)||[]).some(matches)));
  total=list.length;page=Math.min(page,Math.max(0,Math.ceil(total/25)-1));
  body=dir?'<div class="hrRow"><b>'+total+' peserta</b><button class="btn btn-primary" data-export="directory">CSV '+(view===4?'persiapan dokumen':'peserta')+'</button></div>':'<p class="hrHelp">'+(dirError||'Memuat peserta…')+'</p>';
  if(view===4)body+='<p class="hrHelp">Ekspor ini untuk persiapan dokumen. Template, nomor surat, dan penandatangan belum dikonfigurasi. Status poin mengikuti view resmi. Kelengkapan Final Group Project dan peran tiap anggota tetap perlu diperiksa sebelum penerbitan.</p>';
@@ -3329,7 +3369,7 @@ function startHR(data,preview=false){
  let rows=all().filter(matches),headers,out;
  if(kind==='directory'){
  if(!dir){alert('Direktori belum termuat. Klik Segarkan data.');return}
- const codes=new Set(rows.map(r=>r.code));let list=people().filter(p=>(!search||normStr([p.full_name,p.code,p.email,p.referral_code].join(' ')).includes(normStr(search)))&&(!task&&!status||codes.has(p.code)));
+ const codes=new Set(rows.map(r=>r.code));let list=people().filter(p=>(!search||normStr([p.full_name,p.code,p.email,p.referral_code].join(' ')).includes(normStr(search)))&&(!dimension&&!task&&!status||codes.has(p.code)));
  headers=['Kode Duta','Nama','Divisi','Batch','Email','Referral','Poin Resmi','Predikat','Status Perhitungan','Catatan Dokumen'];
  out=list.map(p=>[p.code,p.full_name,p.team,p.batch_number,p.email,p.referral_code,p.points,p.grade,p.calculation_status,'Periksa asesmen, final project dan peran anggota sebelum penerbitan']);
  }else{
@@ -3340,7 +3380,7 @@ function startHR(data,preview=false){
  }
  async function loadDirectory(){const token=++dirToken;try{const {data:roster,error}=await sb.rpc('ama_hr_directory');if(!live||token!==dirToken)return;if(error||!Array.isArray(roster))throw error||Error('Data peserta belum tersedia');dir=roster;dirError=''}catch{if(!live||token!==dirToken)return;dir=null;dirError='Direktori belum termuat. Klik Segarkan data untuk mencoba lagi.'}draw()}
  async function refresh(){if(busy)return;busy=true;$('#hrRefresh').disabled=true;draw();try{const {data:next,error}=await sb.rpc('ama_hr_panel',{op:preview?'hr_read':'read'});if(!live)return;if(error||!Array.isArray(next?.reports))throw error||Error('Laporan belum termuat');data=next;updated=new Date();task='';page=0;await loadDirectory()}catch{if(live)alert('Pembaruan belum berhasil. Data sebelumnya masih ditampilkan. Jika akses dicabut, keluar dari panel.')}finally{busy=false;if(live){$('#hrRefresh').disabled=false;draw()}}}
- $('#hrRefresh').onclick=refresh;team.onchange=()=>{task='';search='';status='';page=0;draw()};
+ $('#hrRefresh').onclick=refresh;team.onchange=()=>{task='';dimension='';search='';status='';page=0;draw()};
  main.addEventListener('click',async e=>{
  const n=e.target.closest('[data-hr-tab],[data-open]');if(n){nav(+(n.dataset.hrTab??n.dataset.open));return}
  const pg=e.target.closest('[data-page]');if(pg){page+=Number(pg.dataset.page);results();return}
@@ -3349,7 +3389,7 @@ function startHR(data,preview=false){
  const note=e.target.closest('[data-note]');if(note){const r=data.reports.find(x=>String(x.id)===note.dataset.note);if(!r)return;const memo=prompt('Catatan untuk admin (3–400 karakter)');if(!memo?.trim()||memo.length>400)return;note.disabled=true;try{const {data:out,error}=await sb.rpc('ama_hr_panel',{op:preview?'hr_note':'note',rid:r.id,memo});if(error||!out?.saved)throw error||Error('Belum tersimpan');r.notes=Number(r.notes||0)+1;draw()}catch{alert('Catatan belum tersimpan. Coba lagi.');note.disabled=false}}
  });
  main.addEventListener('input',e=>{if(e.target.id==='hrSearch'){search=e.target.value;page=0;clearTimeout(renderTimer);renderTimer=setTimeout(results,150)}});
- main.addEventListener('change',e=>{if(e.target.id==='hrTask'){task=e.target.value;page=0;results()}if(e.target.id==='hrStatusFilter'){status=e.target.value;page=0;results()}});
+ main.addEventListener('change',e=>{if(e.target.id==='hrDimension'){dimension=e.target.value;task='';page=0;draw();return}if(e.target.id==='hrTask'){task=e.target.value;page=0;results()}if(e.target.id==='hrStatusFilter'){status=e.target.value;page=0;results()}});
  draw();loadDirectory();tutorialHR();
 }
 function openReview(row,done){
@@ -3387,6 +3427,7 @@ tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc(
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
+
 
 
 
