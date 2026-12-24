@@ -1819,7 +1819,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6.1-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.3-HR';
 
 
 
@@ -2620,6 +2620,24 @@ function initSupabaseAdminAuthGate() {
     });
   }
 
+  const register=document.createElement('button');register.type='button';register.className='btn';register.style.cssText='width:100%;margin-top:10px';register.textContent='Daftar akun pengurus';form?.append(register);
+  const registerHelp=document.createElement('p');registerHelp.style.cssText='font-size:12px;line-height:1.6;color:#64748b';registerHelp.textContent='Belum punya akun? Isi email dan password, lalu pilih Daftar akun pengurus. Setelah email terverifikasi, admin perlu memberi penugasan agar data dapat dibuka.';form?.append(registerHelp);
+  register.addEventListener('click',async()=>{
+    if(!sb?.auth||!form?.reportValidity())return;
+    const email=String($('#adminLockEmailInput').value).trim().toLowerCase(),password=$('#adminLockPasswordInput').value;
+    if(password.length<8){$('#adminLockError').textContent='Gunakan password minimal 8 karakter untuk akun baru.';return}
+    if(register.disabled)return;
+    const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+    $('#adminLockError').textContent='Mendaftarkan akun pengurus…';
+    try{
+      const {error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/'}});
+      if(error)throw error;
+      $('#adminLockPasswordInput').value='';
+      $('#adminLockError').textContent='Permintaan pendaftaran diterima. Periksa inbox untuk verifikasi jika diminta. Setelah terverifikasi, minta admin memberi penugasan untuk email yang sama. Jika akun sudah ada, gunakan Masuk atau Magic Link.';
+    }catch(err){$('#adminLockError').textContent='Pendaftaran belum berhasil: '+(err.message||err)}
+    finally{buttons.forEach(b=>b.disabled=false)}
+  });
+
   // Sembunyikan tombol ganti password lokal lama (diganti manajemen akun di Supabase Auth)
   if ($('#btnChangeAdminPw')) $('#btnChangeAdminPw').style.display = 'none';
 
@@ -3274,9 +3292,9 @@ function startHR(data,preview=false){
  .hrBox{background:white;border:1px solid #e5dfeb;border-radius:16px;padding:22px;margin-bottom:20px;min-width:0}.hrBox h2{font:700 22px Georgia,serif;color:#382449;margin:0 0 14px} .hrFilters{display:grid;grid-template-columns:minmax(190px,1fr) minmax(160px,1fr);gap:12px;margin-bottom:17px}.hrFilters input,.hrFilters select,.hrScope{width:100%;padding:11px;border:1px solid #ded6e7;border-radius:10px;font:inherit;background:white;min-width:0}.hrGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px}.hrRow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f0ebf4;padding:15px 0;font-size:14px}.hrRow small{display:block;color:#84728f;margin-top:6px}.hrActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hrTag{border-radius:99px;padding:5px 9px;background:#f2eafa;color:#6b4090;font-size:12px;white-space:nowrap}.hrTag.approved{background:#e6f4ed;color:#246345}.hrTag.rejected{background:#f9e7e9;color:#9e3c48}.hrTag.revision{background:#fff0df;color:#946025}.hrTable{overflow:auto}.hrTable table{width:100%;min-width:720px;border-collapse:collapse}.hrTable th{background:#f8f5fb;color:#786782;font-size:12px;padding:11px;text-align:left}.hrTable td{padding:13px 11px;border-bottom:1px solid #eee9f3;font-size:14px}.hrTable td small{display:block;color:#8b7a94;font-size:12px;margin-top:5px}.hrHelp{font-size:13px;color:#81718d;line-height:1.65}.hrPager{display:flex;gap:12px;justify-content:flex-end;align-items:center;padding-top:16px;font-size:13px}.hrError{color:#9e3c48;font-size:14px}.hrBox button,.hrBox a{white-space:nowrap}.hrEmpty{padding:36px 10px;text-align:center;color:#8c7d96}
  @media(max-width:900px){.hrShell{grid-template-columns:1fr}.hrSide{padding:12px;border-right:0;border-bottom:1px solid #e5dfeb;display:flex;overflow:auto;gap:4px}.hrSide strong,.hrSide small{display:none}.hrSide button{width:auto;white-space:nowrap}.hrContent{padding:18px}.hrMetric{grid-template-columns:repeat(2,1fr)}.hrGrid{grid-template-columns:1fr}.hrFilters{grid-template-columns:1fr}.hrIntro{align-items:start;flex-direction:column}.hrScope{max-width:100%}.hrRow{align-items:start}}
  `;document.head.append(style);
- $('header').innerHTML='<strong>AMA-BUDDY <span style="font-weight:400;color:#9989a6">/ Ruang kerja HR</span></strong><div class="hrActions"><button class="btn" id="hrTutorialOpen">Panduan</button><button class="btn" id="hrRefresh">Segarkan data</button>'+(preview?'<button class="btn" id="hrBackAdmin">Kembali ke Admin</button>':'')+'<button class="btn" id="hrExit">Keluar</button></div>';
+ $('header').innerHTML='<strong>AMA-BUDDY <span style="font-weight:400;color:#9989a6">/ Ruang kerja HR</span></strong><div class="hrActions"><button class="btn" id="hrTutorialOpen">Panduan</button><button class="btn" id="hrRefresh">Segarkan data</button><button class="btn" id="hrExit">Keluar</button></div>';
  main.innerHTML='<div class="hrShell"><nav class="hrSide"><strong>PENGELOLAAN DUTA</strong>'+['Ringkasan','Validasi tugas','Peserta','Rekap kegiatan','Persiapan dokumen'].map((t,i)=>'<button data-hr-tab="'+i+'">'+t+'</button>').join('')+'<small>Seluruh pekerjaan tersimpan di Supabase. Gunakan akun pengurus milikmu sendiri.</small></nav><div class="hrContent"><div class="hrIntro"><div><h1 id="hrHeading">Ringkasan</h1><p id="hrSubtitle"></p></div><select class="hrScope" style="max-width:280px" id="hrTeam" aria-label="Cakupan tim"></select></div><div id="hrNotice" role="status" class="hrHelp" style="margin-bottom:18px"></div><div id="hrPage"></div></div></div>';
- $('#hrTutorialOpen').onclick=tutorialHR;if(preview)$('#hrBackAdmin').onclick=()=>location.reload();
+ $('#hrTutorialOpen').onclick=tutorialHR;
  let live=true;
  $('#hrExit').onclick=async()=>{live=false;main.replaceChildren();await sb.auth.signOut({scope:'local'});location.reload()};
  const team=$('#hrTeam');for(const batch of [8,7])if(data.scopes.filter(x=>x.batch===batch).length===4)team.add(new Option('Semua tim · Batch '+batch,'ALL'+batch));
@@ -3427,6 +3445,7 @@ tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc(
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
+
 
 
 
