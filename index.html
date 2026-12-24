@@ -1533,7 +1533,7 @@ function renderAllViews() {
                   : '<span class="pill pill-ok">✓ Valid</span>')}
           </td>
           <td>
-            <button type="button" class="btn ${isRej ? 'btn-ok' : 'btn-danger'}" data-reject-key="${esc(itemKey)}" style="padding:5px 9px;font-size:11px;">
+            <div>${esc(r.extra_meta?.review_decision||"Belum ditinjau")}</div><button type="button" class="btn" data-review-rid="${esc(r.id)}">Validasi tugas</button><button type="button" class="btn ${isRej ? 'btn-ok' : 'btn-danger'}" data-reject-key="${esc(itemKey)}" style="padding:5px 9px;font-size:11px;">
               ${isRej ? 'Pulihkan' : 'Anulir Poin'}
             </button>
           </td>
@@ -1819,7 +1819,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.4.3-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.5-HR';
 
 
 
@@ -3280,16 +3280,28 @@ function startHR(data,preview=false){
  rows=groups.get(task.value)||[];people=[...new Map(rows.slice().reverse().map(r=>[r.code,r])).values()];
  $('#hrStatus').textContent=people.length+' peserta unik · '+rows.length+' laporan. Laporan masuk belum menentukan poin.';
  $('#uniqueHR').disabled=$('#allHR').disabled=!rows.length;
- $('#hrList').innerHTML=rows.map((r,i)=>'<article><b>'+esc(r.full_name)+'</b> · '+esc(r.code)+' · '+esc(r.team)+' · '+esc(new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB '+(/^https:\/\//i.test(r.proof_link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(r.proof_link)+'">Bukti</a>':'Bukti perlu dicek')+'<button class="btn" data-note="'+i+'">Catatan ('+Number(r.notes)+')</button></article>').join('');
+ $('#hrList').innerHTML=rows.map((r,i)=>'<article><b>'+esc(r.full_name)+'</b> · '+esc(r.code)+' · '+esc(r.team)+' · '+esc(new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB '+(/^https:\/\//i.test(r.proof_link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(r.proof_link)+'">Bukti</a>':'Bukti perlu dicek')+'<div>'+esc(r.review_decision||'pending')+' · '+Number(r.points_awarded||0)+' poin rubrik</div><button class="btn" data-score="'+i+'">Validasi tugas</button><button class="btn" data-note="'+i+'">Catatan ('+Number(r.notes)+')</button></article>').join('');
  }
  function fill(){
  groups.clear();task.replaceChildren();
  for(const r of data.reports.filter(x=>x.team+x.batch_number===team.value||'ALL'+x.batch_number===team.value)){const title=r.activity_title||r.report_category,vol=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(title);const key=r.mission?'m:'+r.mission:vol?'Masterclass Vol. '+vol[1]:normStr(title);if(!groups.has(key)){groups.set(key,[]);task.add(new Option(vol&&!r.mission?key:title,key))}groups.get(key).push(r)}pick()}
  team.onchange=fill;task.onchange=pick;fill();
- $('#hrList').onclick=async e=>{const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:preview?'hr_note':'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
+ $('#hrList').onclick=async e=>{const grade=e.target.closest('[data-score]');if(grade){openReview(rows[grade.dataset.score],out=>{const row=rows[grade.dataset.score];row.review_version=out.version;row.review_decision=out.decision;pick()});return}const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:preview?'hr_note':'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
  function csv(list){const a=document.createElement('a');const lines=[['Kode','Nama','Tim','Batch','Kegiatan','Waktu WIB','Bukti'],...list.map(r=>[r.code,r.full_name,r.team,r.batch_number,r.activity_title||r.report_category,new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}),/^https:\/\//i.test(r.proof_link)?r.proof_link:''])];a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(c=>'"'+String(c).replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=team.value+'-'+(list===people?'peserta':'rincian')+'-'+task.selectedOptions[0].text.slice(0,55).replace(/[^a-z0-9]+/gi,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
  $('#uniqueHR').onclick=()=>csv(people);$('#allHR').onclick=()=>csv(rows);tutorialHR();
 }
+function openReview(row,done){
+ if(document.getElementById('reviewTask'))return;
+ const meta=row.extra_meta||{},id=String(row.id),version=Number(row.review_version??meta.review_version??0);
+ const dialog=document.createElement('dialog');dialog.id='reviewTask';dialog.style.cssText='width:min(540px,94vw);border:1px solid #ddcfe8;border-radius:18px;padding:24px;max-height:90vh;overflow:auto';
+ dialog.innerHTML='<h2>Validasi bukti tugas</h2><p>'+esc(row.full_name)+' · '+esc(row.activity_title)+'</p><p>Poin rubrik laporan: '+Number(row.points_awarded||0)+'. Poin akhir mengikuti batas klaim dan pemeriksaan duplikat pada rekap resmi.</p><form><label>Keputusan<select name="decision" required style="display:block;padding:10px;width:100%"><option value="">Pilih keputusan</option><option value="approved">Valid</option><option value="revision">Perlu perbaikan</option><option value="rejected">Ditolak</option></select></label><label>Alasan atau catatan<textarea name="reason" required minlength="3" maxlength="400" style="display:block;width:100%;min-height:100px;margin:10px 0"></textarea></label><p>Perlu perbaikan dan Ditolak mengecualikan laporan ini dari poin. Valid mengaktifkan kembali poin sesuai rubrik. Periksa bukti sebelum memutuskan.</p><p role="status" id="reviewMsg"></p><button class="btn btn-primary" type="submit">Simpan keputusan</button> <button class="btn" type="button" id="reviewCancel">Batal</button></form>';
+ document.body.append(dialog);const form=dialog.querySelector('form'),cancel=dialog.querySelector('#reviewCancel');let busy=false;
+ const close=()=>{dialog.close();dialog.remove()};cancel.onclick=()=>{if(!busy)close()};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();else dialog.remove()});
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;const d=Object.fromEntries(new FormData(form));if(!d.decision||d.reason.trim().length<3)return;if(!confirm('Simpan keputusan '+d.decision+' untuk '+row.full_name+'?'))return;busy=true;form.querySelector('button[type="submit"]').disabled=true;cancel.disabled=true;
+ try{const {data,error}=await sb.rpc('ama_review_tracker',{rid:id,decision:d.decision,reason:d.reason.trim(),expected_version:version});if(error||!data?.saved)throw error||Error('Belum tersimpan');close();done(data)}catch(err){dialog.querySelector('#reviewMsg').textContent=err.message||'Gagal menyimpan. Segarkan laporan dan coba lagi.';busy=false;form.querySelector('button[type="submit"]').disabled=false;cancel.disabled=false}};
+ dialog.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-review-rid]');if(!b||!window.__verifiedAdminSession||!lastLiveSyncSucceeded||window.__syncInProgress)return;const row=liveTrackerRecords.find(x=>String(x.id)===b.dataset.reviewRid);if(row)openReview(row,()=>{fullDataAt=0;fetchAllLiveSupabaseData(true)})});
 function tutorialHR(){
  const prior=document.getElementById('hrTutorial');if(prior){prior.focus();return}
  const dialog=document.createElement('dialog');dialog.id='hrTutorial';dialog.style.cssText='width:min(520px,94vw);max-height:90vh;border:1px solid #d9cde6;border-radius:20px;padding:26px;color:#302442;background:#fff;box-sizing:border-box;overflow:auto';
@@ -3313,5 +3325,6 @@ tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc(
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
+
 
 
