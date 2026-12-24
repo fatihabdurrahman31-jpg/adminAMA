@@ -565,7 +565,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
 <div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh CSV<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
 <div class="sheetPJ"><h2>Ringkasan hari ini</h2><p id="syncPJ">Menunggu data terbaru…</p><div class="flowPJ"><button data-go="taskrekap" id="todayPJ">Rekap tugas</button><button data-go="audit" id="auditPJ">Perlu ditinjau</button><button data-go="missions" id="missionsPJ">Kelola misi</button></div></div>
 <div class="sheetPJ"><h2>Rekap cepat</h2><p>Pilih kegiatan untuk melihat siapa yang sudah melapor. Jumlah laporan bisa lebih besar dari jumlah peserta.</p><div id="quickPJ" class="flowPJ"></div></div></section>
-<section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Setiap penugasan berlaku untuk satu batch dan tim. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
+<section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Pilih satu divisi atau Semua tim untuk satu batch. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option value="ALL">Semua tim</option><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
     <input type="search" id="adminSearchInput" placeholder="Cari nama duta, alamat email, kode referral, judul karya, atau alasan temuan...">
     <select id="adminTeamFilter">
       <option value="ALL">Semua Divisi (4 Tim Hormon)</option>
@@ -1822,7 +1822,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.4-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.4.1-HR';
 
 
 
@@ -3250,11 +3250,11 @@ function dashboardPJ(){
 }
 async function staff(args={}){
  const session=window.__verifiedAdminSession;if(!session)return;
- const {data,error}=await sb.rpc('ama_hr_panel',args);if(session!==window.__verifiedAdminSession)return;
+ const {data,error}=args.division==='ALL'?await sb.rpc('ama_hr_all_teams',{mail:args.mail,cohort:args.cohort,op:args.op}):await sb.rpc('ama_hr_panel',args);if(session!==window.__verifiedAdminSession)return;
  if(error){showToast('Permintaan gagal. Cek email terverifikasi dan akses admin.');return}
- const box=$('#staffRows');box.textContent='';for(const s of data.scopes||[]){
- const a=document.createElement('article');a.textContent=s.email+' · '+s.team+' · Batch '+s.batch;
- const b=document.createElement('button');b.className='btn';b.textContent='Cabut';b.onclick=()=>{if(confirm('Cabut penugasan '+s.email+' untuk '+s.team+'?'))staff({op:'revoke',mail:s.email,cohort:s.batch,division:s.team})};a.append(b);box.append(a)}
+ const box=$('#staffRows');box.textContent='';const scopes=data.scopes||[];const combined=scopes.filter((s,i)=>scopes.findIndex(x=>x.email===s.email&&x.batch===s.batch)===i&&scopes.filter(x=>x.email===s.email&&x.batch===s.batch).length===4).map(s=>({...s,team:'ALL'}));for(const s of [...combined,...scopes]){
+ const a=document.createElement('article');a.textContent=s.email+' · '+(s.team==='ALL'?'Semua tim':s.team)+' · Batch '+s.batch;
+ const b=document.createElement('button');b.className='btn';b.textContent=s.team==='ALL'?'Cabut semua tim':'Cabut';b.onclick=()=>{if(confirm('Cabut penugasan '+s.email+' untuk '+s.team+' Batch '+s.batch+'?'))staff({op:'revoke',mail:s.email,cohort:s.batch,division:s.team})};a.append(b);box.append(a)}
  if(!box.children.length)box.textContent='Belum ada penugasan.';
  $('#staffNotes').innerHTML=(data.notes||[]).map(n=>'<article><b>'+esc(n.full_name)+' · '+esc(n.activity_title)+'</b><p>'+esc(n.note)+'</p>'+esc(n.email)+' · '+esc(new Date(n.logged).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB</article>').join('')||'Belum ada catatan.';
 }
@@ -3262,20 +3262,21 @@ $('#staffForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new F
 function startHR(data){
  const main=$('main');main.style.display='block';main.style.maxWidth='1080px';
  $('header').innerHTML='<strong>AMA-BUDDY · Ruang PJ HR</strong><button id="hrExit" class="btn">Keluar</button>';
- main.innerHTML='<div class="sheetPJ guidePJ"><h2>Rekap tim saya</h2><p>Pilih tim dan kegiatan, periksa bukti, lalu unduh daftar peserta unik atau semua laporan. Gunakan Catatan untuk meminta admin meninjau satu laporan.</p><strong>Hanya laporan yang cocok dengan akun dan kode Duta. Riwayat lama yang belum cocok perlu dicek admin.</strong></div><div class="sheetPJ"><form><select id="hrTeam" aria-label="Tim"></select><select id="hrTask" aria-label="Kegiatan"></select><button type="button" class="btn" onclick="location.reload()">Segarkan</button></form><p id="hrStatus"></p><button class="btn btn-primary" id="uniqueHR">CSV peserta unik</button> <button class="btn" id="allHR">CSV rincian</button><div id="hrList"></div></div>';
+ main.innerHTML='<div class="sheetPJ guidePJ"><h2>Rekap tim saya</h2><p>Pilih tim dan kegiatan, periksa bukti, lalu unduh daftar peserta unik atau semua laporan. Gunakan Catatan untuk meminta admin meninjau satu laporan.</p><strong>Hanya laporan yang cocok dengan akun dan kode Duta. Jumlah ini bisa lebih kecil dari rekap admin. Riwayat lama yang belum cocok perlu dicek admin.</strong></div><div class="sheetPJ"><form><select id="hrTeam" aria-label="Tim"></select><select id="hrTask" aria-label="Kegiatan"></select><button type="button" class="btn" onclick="location.reload()">Segarkan</button></form><p id="hrStatus"></p><button class="btn btn-primary" id="uniqueHR">CSV peserta unik</button> <button class="btn" id="allHR">CSV rincian</button><div id="hrList"></div></div>';
  document.body.classList.remove('admin-locked');$('#adminLoginOverlay').classList.add('unlocked');
  $('#hrExit').onclick=async()=>{main.remove();await sb.auth.signOut({scope:'local'});location.reload()};
  const team=$('#hrTeam'),task=$('#hrTask'),groups=new Map();let rows=[],people=[];
+ for(const batch of [8,7])if(data.scopes.filter(x=>x.batch===batch).length===4)team.add(new Option('Semua tim · Batch '+batch,'ALL'+batch));
  for(const s of data.scopes)team.add(new Option(s.team+' · Batch '+s.batch,s.team+s.batch));
  function pick(){
  rows=groups.get(task.value)||[];people=[...new Map(rows.slice().reverse().map(r=>[r.code,r])).values()];
  $('#hrStatus').textContent=people.length+' peserta unik · '+rows.length+' laporan. Laporan masuk belum menentukan poin.';
  $('#uniqueHR').disabled=$('#allHR').disabled=!rows.length;
- $('#hrList').innerHTML=rows.map((r,i)=>'<article><b>'+esc(r.full_name)+'</b> · '+esc(r.code)+' · '+esc(new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB '+(/^https:\/\//i.test(r.proof_link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(r.proof_link)+'">Bukti</a>':'Bukti perlu dicek')+'<button class="btn" data-note="'+i+'">Catatan ('+Number(r.notes)+')</button></article>').join('');
+ $('#hrList').innerHTML=rows.map((r,i)=>'<article><b>'+esc(r.full_name)+'</b> · '+esc(r.code)+' · '+esc(r.team)+' · '+esc(new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB '+(/^https:\/\//i.test(r.proof_link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(r.proof_link)+'">Bukti</a>':'Bukti perlu dicek')+'<button class="btn" data-note="'+i+'">Catatan ('+Number(r.notes)+')</button></article>').join('');
  }
  function fill(){
  groups.clear();task.replaceChildren();
- for(const r of data.reports.filter(x=>x.team+x.batch_number===team.value)){const title=r.activity_title||r.report_category,vol=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(title);const key=r.mission?'m:'+r.mission:vol?'Masterclass Vol. '+vol[1]:normStr(title);if(!groups.has(key)){groups.set(key,[]);task.add(new Option(vol&&!r.mission?key:title,key))}groups.get(key).push(r)}pick()}
+ for(const r of data.reports.filter(x=>x.team+x.batch_number===team.value||'ALL'+x.batch_number===team.value)){const title=r.activity_title||r.report_category,vol=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(title);const key=r.mission?'m:'+r.mission:vol?'Masterclass Vol. '+vol[1]:normStr(title);if(!groups.has(key)){groups.set(key,[]);task.add(new Option(vol&&!r.mission?key:title,key))}groups.get(key).push(r)}pick()}
  team.onchange=fill;task.onchange=pick;fill();
  $('#hrList').onclick=async e=>{const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
  function csv(list){const a=document.createElement('a');const lines=[['Kode','Nama','Tim','Batch','Kegiatan','Waktu WIB','Bukti'],...list.map(r=>[r.code,r.full_name,r.team,r.batch_number,r.activity_title||r.report_category,new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}),/^https:\/\//i.test(r.proof_link)?r.proof_link:''])];a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(c=>'"'+String(c).replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=team.value+'-'+(list===people?'peserta':'rincian')+'-'+task.selectedOptions[0].text.slice(0,55).replace(/[^a-z0-9]+/gi,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
