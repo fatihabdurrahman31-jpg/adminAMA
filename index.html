@@ -1822,7 +1822,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.4.1-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.4.2-HR';
 
 
 
@@ -3259,11 +3259,13 @@ async function staff(args={}){
  $('#staffNotes').innerHTML=(data.notes||[]).map(n=>'<article><b>'+esc(n.full_name)+' · '+esc(n.activity_title)+'</b><p>'+esc(n.note)+'</p>'+esc(n.email)+' · '+esc(new Date(n.logged).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB</article>').join('')||'Belum ada catatan.';
 }
 $('#staffForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(confirm('Beri '+d.mail+' akses rekap '+d.division+' Batch '+d.cohort+'?'))staff({...d,cohort:+d.cohort,op:'grant'})};
-function startHR(data){
+function startHR(data,preview=false){
  const main=$('main');main.style.display='block';main.style.maxWidth='1080px';
  $('header').innerHTML='<strong>AMA-BUDDY · Ruang PJ HR</strong><button id="hrExit" class="btn">Keluar</button>';
  main.innerHTML='<div class="sheetPJ guidePJ"><h2>Rekap tim saya</h2><p>Pilih tim dan kegiatan, periksa bukti, lalu unduh daftar peserta unik atau semua laporan. Gunakan Catatan untuk meminta admin meninjau satu laporan.</p><strong>Hanya laporan yang cocok dengan akun dan kode Duta. Jumlah ini bisa lebih kecil dari rekap admin. Riwayat lama yang belum cocok perlu dicek admin.</strong></div><div class="sheetPJ"><form><select id="hrTeam" aria-label="Tim"></select><select id="hrTask" aria-label="Kegiatan"></select><button type="button" class="btn" onclick="location.reload()">Segarkan</button></form><p id="hrStatus"></p><button class="btn btn-primary" id="uniqueHR">CSV peserta unik</button> <button class="btn" id="allHR">CSV rincian</button><div id="hrList"></div></div>';
  document.body.classList.remove('admin-locked');$('#adminLoginOverlay').classList.add('unlocked');
+ if(preview){const back=document.createElement('button');back.className='btn';back.textContent='Kembali ke Admin';back.onclick=()=>location.reload();$('header').append(back)}
+ const help=document.createElement('button');help.type='button';help.className='btn';help.textContent='Buka tutorial';main.querySelector('.guidePJ').append(help);help.onclick=()=>tutorialHR();
  $('#hrExit').onclick=async()=>{main.remove();await sb.auth.signOut({scope:'local'});location.reload()};
  const team=$('#hrTeam'),task=$('#hrTask'),groups=new Map();let rows=[],people=[];
  for(const batch of [8,7])if(data.scopes.filter(x=>x.batch===batch).length===4)team.add(new Option('Semua tim · Batch '+batch,'ALL'+batch));
@@ -3278,10 +3280,31 @@ function startHR(data){
  groups.clear();task.replaceChildren();
  for(const r of data.reports.filter(x=>x.team+x.batch_number===team.value||'ALL'+x.batch_number===team.value)){const title=r.activity_title||r.report_category,vol=/master\s*class.*?vol(?:ume)?[.\s-]*(\d+)/i.exec(title);const key=r.mission?'m:'+r.mission:vol?'Masterclass Vol. '+vol[1]:normStr(title);if(!groups.has(key)){groups.set(key,[]);task.add(new Option(vol&&!r.mission?key:title,key))}groups.get(key).push(r)}pick()}
  team.onchange=fill;task.onchange=pick;fill();
- $('#hrList').onclick=async e=>{const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
+ $('#hrList').onclick=async e=>{const b=e.target.closest('[data-note]');if(!b)return;const row=rows[b.dataset.note],memo=prompt('Catatan untuk admin (maksimal 400 karakter). Hindari data pribadi.');if(!memo?.trim()||memo.length>400)return;b.disabled=true;const {error,data:out}=await sb.rpc('ama_hr_panel',{op:preview?'hr_note':'note',rid:row.id,memo});if(error||!out?.saved)alert('Catatan belum tersimpan. Segarkan halaman.');else row.notes++;pick()};
  function csv(list){const a=document.createElement('a');const lines=[['Kode','Nama','Tim','Batch','Kegiatan','Waktu WIB','Bukti'],...list.map(r=>[r.code,r.full_name,r.team,r.batch_number,r.activity_title||r.report_category,new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}),/^https:\/\//i.test(r.proof_link)?r.proof_link:''])];a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(c=>'"'+String(c).replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=team.value+'-'+(list===people?'peserta':'rincian')+'-'+task.selectedOptions[0].text.slice(0,55).replace(/[^a-z0-9]+/gi,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
- $('#uniqueHR').onclick=()=>csv(people);$('#allHR').onclick=()=>csv(rows);
+ $('#uniqueHR').onclick=()=>csv(people);$('#allHR').onclick=()=>csv(rows);tutorialHR();
 }
+function tutorialHR(){
+ const prior=document.getElementById('hrTutorial');if(prior){prior.focus();return}
+ const dialog=document.createElement('dialog');dialog.id='hrTutorial';dialog.style.cssText='width:min(520px,94vw);max-height:90vh;border:1px solid #d9cde6;border-radius:20px;padding:26px;color:#302442;background:#fff;box-sizing:border-box;overflow:auto';
+ dialog.setAttribute('aria-labelledby','hrTutorialTitle');
+ dialog.innerHTML='<small id="hrTutorialStep" style="color:#69448d;font-weight:700"></small><h2 id="hrTutorialTitle" style="font:700 27px Georgia,serif;margin:14px 0"></h2><p id="hrTutorialText" style="font-size:16px;line-height:1.7"></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><button type="button" class="btn" id="hrPrev">Sebelumnya</button><button type="button" class="btn btn-primary" id="hrNext">Lanjut</button><button type="button" class="btn" id="hrSkip">Tutup tutorial</button></div>';
+ document.body.append(dialog);let page=0;
+ const steps=[
+ ['Selamat datang di ruang PJ','Di sini kamu bisa merekap tugas dan memberi catatan untuk admin. Kamu dapat membuka tutorial ini lagi melalui tombol Buka tutorial.'],
+ ['Pilih tim dan tugas','Pilih Semua tim · Batch 8 untuk rekap gabungan empat divisi. Pilih judul kegiatan yang ingin direkap. Klik Segarkan untuk memuat kiriman terbaru.'],
+ ['Periksa dan unduh rekap','CSV peserta unik menghitung satu Duta sekali. CSV rincian memuat semua kiriman. Buka Bukti untuk memeriksa tugas, lalu gunakan Catatan jika perlu klarifikasi. Diary tidak memerlukan unggahan.'],
+ ['Selesaikan rekap','Cocokkan selisih dengan admin karena beberapa laporan lama belum terhubung ke akun. Jangan beri nilai nol hanya karena belum muncul. Setelah selesai, pilih Keluar.']];
+ function draw(){dialog.querySelector('#hrTutorialStep').textContent='LANGKAH '+(page+1)+' DARI '+steps.length;dialog.querySelector('#hrTutorialTitle').textContent=steps[page][0];dialog.querySelector('#hrTutorialText').textContent=steps[page][1];dialog.querySelector('#hrPrev').disabled=!page;dialog.querySelector('#hrNext').textContent=page===steps.length-1?'Mulai merekap':'Lanjut'}
+ const close=()=>{dialog.close();dialog.remove()};
+ dialog.querySelector('#hrPrev').onclick=()=>{if(page>0){page--;draw()}};
+ dialog.querySelector('#hrNext').onclick=()=>{if(page===steps.length-1)close();else{page++;draw()}};
+ dialog.querySelector('#hrSkip').onclick=close;dialog.addEventListener('cancel',()=>dialog.remove());draw();dialog.showModal();
+}
+const tryHR=document.createElement('button');tryHR.type='button';tryHR.className='btn btn-primary';tryHR.textContent='Coba sebagai PJ';$('.top-actions').prepend(tryHR);
+tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc('ama_hr_panel',{op:'hr_read'});if(error||!data?.reports||!data?.scopes?.length){showToast('Akses PJ belum ditugaskan pada akun ini. Cek menu Akses PJ.');return}startHR(data,true)}catch{showToast('Gagal membuka ruang PJ. Coba lagi.')}finally{tryHR.disabled=false}};
+
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
+
