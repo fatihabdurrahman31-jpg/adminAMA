@@ -409,6 +409,9 @@ tr.row-flagged td {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overflow-y: auto;
+  align-items: flex-start;
+  box-sizing: border-box;
 }
 #adminLoginOverlay.unlocked {
   display: none !important;
@@ -416,6 +419,9 @@ tr.row-flagged td {
 .admin-lock-card {
   width: 100%;
   max-width: 410px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  margin: auto 0;
   background: #FFFFFF;
   border-radius: 20px;
   padding: 28px 26px;
@@ -465,14 +471,22 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
                style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
       </div>
       <div style="margin-bottom:12px;">
-        <label for="adminLockPasswordInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Password Akun Supabase</label>
-        <input type="password" id="adminLockPasswordInput" placeholder="Masukkan password akun Supabase" autocomplete="current-password" required
+        <label for="adminLockPasswordInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Password akun AMA</label>
+        <input type="password" id="adminLockPasswordInput" placeholder="Masukkan password akunmu" autocomplete="current-password" required
                style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;box-sizing:border-box;">
       </div>
-      <div id="adminLockError" style="min-height:18px;font-size:12.5px;font-weight:600;color:#dc2626;margin-bottom:10px;"></div>
+      <div id="adminLockError" role="status" aria-live="polite" style="min-height:18px;font-size:12.5px;font-weight:600;color:#dc2626;margin-bottom:10px;"></div>
       <button type="submit" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#4F46E5;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;">Masuk Admin Panel</button>
       <button type="button" id="btnAdminSendMagicLink" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;font-size:13px;">Kirim Magic Link / OTP ke Email pengurus</button>
+      <button type="button" id="btnRegisterStaff" style="width:100%;margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#312E81;font-weight:800;font-size:14px;cursor:pointer;">Daftar akun pengurus</button>
+      <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#64748b;">Belum punya akun? Isi email milikmu dan password baru (minimal 8 karakter), lalu pilih Daftar akun pengurus. Setelah email terverifikasi, minta admin memberi akses PJ.</p>
+      <noscript><p>Aktifkan JavaScript agar dapat mendaftar dan masuk.</p></noscript>
     </form>
+    <script>
+      document.getElementById('btnRegisterStaff').onclick = function () {
+        if (!this.dataset.ready) document.getElementById('adminLockError').textContent = 'Halaman masih memuat layanan login. Tunggu sebentar atau muat ulang halaman.';
+      };
+    </script>
   </div>
 </div>
 
@@ -1819,7 +1833,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6.3-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.4-HR';
 
 
 
@@ -2620,10 +2634,11 @@ function initSupabaseAdminAuthGate() {
     });
   }
 
-  const register=document.createElement('button');register.type='button';register.className='btn';register.style.cssText='width:100%;margin-top:10px';register.textContent='Daftar akun pengurus';form?.append(register);
-  const registerHelp=document.createElement('p');registerHelp.style.cssText='font-size:12px;line-height:1.6;color:#64748b';registerHelp.textContent='Belum punya akun? Isi email dan password, lalu pilih Daftar akun pengurus. Setelah email terverifikasi, admin perlu memberi penugasan agar data dapat dibuka.';form?.append(registerHelp);
+  const register=$('#btnRegisterStaff');
+  register.dataset.ready='1';
   register.addEventListener('click',async()=>{
-    if(!sb?.auth||!form?.reportValidity())return;
+    if(!sb?.auth){$('#adminLockError').textContent='Layanan login belum siap. Muat ulang halaman dan periksa koneksi.';return}
+    if(!form?.reportValidity())return;
     const email=String($('#adminLockEmailInput').value).trim().toLowerCase(),password=$('#adminLockPasswordInput').value;
     if(password.length<8){$('#adminLockError').textContent='Gunakan password minimal 8 karakter untuk akun baru.';return}
     if(register.disabled)return;
