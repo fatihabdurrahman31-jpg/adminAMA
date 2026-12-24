@@ -1698,7 +1698,7 @@ $$('.nav-tab').forEach(btn => {
     const target = btn.dataset.tab;
  $('.filter-bar').hidden=!['graduation','accounts','audit','psych','batchmgr','tracker'].includes(target);
  if(target==='staff')staff();
- if(lastLiveSyncSucceeded){renderAllViews();if(target==='home')dashboardPJ();}
+ if(detailTabs.has(target))fetchAllLiveSupabaseData(false);else if(target==='home'){dashboardPJ();if(!overviewCache)loadOverview();}
     $$('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + target));
   });
 });
@@ -1708,38 +1708,36 @@ $('#adminTeamFilter')?.addEventListener('change', ()=>renderAllViews());
 $('#adminFlagFilter')?.addEventListener('change', ()=>renderAllViews());
 
 // Pull live data from Supabase (`tbwomssmkbulagtiqjyc`)
-async function fetchAllLiveSupabaseData() {
-  if (!window.__verifiedAdminSession || !sb || window.__syncInProgress) return;
-  window.__syncInProgress = true;
-  const sessionAtStart=window.__verifiedAdminSession;
-  lastLiveSyncSucceeded = false;
-  const status = $('#syncStatusSub');
-  status.textContent = 'Menarik dan memvalidasi seluruh data Supabase...';
-  try {
-    async function readAll(table, cols, order = 'id') {
-      const all = [];
-      const size = 500;
-      for (let offset = 0; ; offset += size) {
-        const { data, error, count } = await sb.from(table).select(cols, {count:'exact'}).order(order,{ascending:true}).range(offset,offset+size-1);
-        if (error) throw new Error(table + ': ' + error.message);
-        if (!Array.isArray(data) || !Number.isInteger(count)) throw new Error(table + ': jumlah baris tidak tersedia');
-        all.push(...data);
-        if (all.length >= count || data.length < size) {
-          if (all.length !== count || new Set(all.map(r=>r[order])).size !== all.length) throw new Error(table + ': jumlah/ID baris berubah saat sinkronisasi; coba Refresh');
-          return all;
-        }
-      }
-    }
-    const [roster, psych, tracker, checkin, b7, b8] = await Promise.all([
-      readAll('ama_ambassador_roster','id,user_id,as_id,full_name,team_name,position_role,referral_code,bound_email,batch_number,cohort_status,official_base_total,base_zoom_pts,base_wajib_pts,base_challenge_pts,base_inisiatif_pts,base_referral_pts,base_final_project_pts,base_cohort_pts,avatar_color,bio'),
-      readAll('psychometric_assessments','id,user_id,created_at,as_id,full_name,team_name,referral_code,assessment_type,item_responses,score_maps15,score_bsmas,score_dass_depression,score_dass_anxiety,score_dass_stress,score_dass_total,screentime_hours,screentime_minutes,screentime_total_minutes,screentime_proof_url,score_sus,dwell_time_seconds'),
-      readAll('ama_superform_submissions','id,user_id,sheet_row_id,created_at,submitted_at_raw,team_name,full_name,position_role,referral_code,report_category,activity_title,proof_link,reflection_text,difficulty_rating,satisfaction_score,screen_time_hours,points_awarded,extra_meta'),
-      sb.from('daily_checkins').select('id',{count:'exact',head:true}).then(({count,error})=>{if(error||!Number.isInteger(count))throw error||Error('Check-in gagal');return {length:count}}),
-      readAll('v_batch7_rekap_final','*','as_id'),
-      readAll('v_batch8_rekap_final','*','as_id')
-    ]);
-    if (!window.__verifiedAdminSession || window.__verifiedAdminSession !== sessionAtStart) return;
-    const official = r => (Number(r.batch_number)===7 && /^AMA7-0(?:[0-6][0-9]|7[0-2])$/.test(r.as_id) && r.as_id!=='AMA7-000') || (Number(r.batch_number)===8 && /^AMA8-[0-9]{3}$/.test(r.as_id) && +r.as_id.slice(5)>=175 && +r.as_id.slice(5)<=261);
+let fullDataAt=0,overviewRun=0;
+let overviewCache=null;
+const detailTabs=new Set(['taskrekap','graduation','accounts','batchmgr','audit','tracker','psych']);
+async function loadOverview(){
+ if(!window.__verifiedAdminSession||!sb)return;
+ const session=window.__verifiedAdminSession,run=++overviewRun;
+ const status=$('#syncStatusSub');status.textContent='Memuat ringkasan…';
+ try{
+ const {data,error}=await sb.rpc('ama_admin_overview');
+ if(session!==window.__verifiedAdminSession||run!==overviewRun)return;
+ if(error||!data||!Number.isInteger(data.tracker_total)||!Number.isInteger(data.today_tasks))throw error||Error('Ringkasan belum terverifikasi');
+ overviewCache=data;
+ if(!window.__syncInProgress)status.textContent='Ringkasan terbaru · '+new Date(data.synced_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
+ dashboardPJ();
+ }catch(err){if(session!==window.__verifiedAdminSession||run!==overviewRun)return;status.textContent='Ringkasan belum termuat. Klik Segarkan untuk mencoba lagi.';console.error('AMA overview:',err);}
+}
+async function fetchAllLiveSupabaseData(force=true){
+ if(!window.__verifiedAdminSession||!sb||window.__syncInProgress)return;
+ if(!force&&lastLiveSyncSucceeded&&Date.now()-fullDataAt<60000){renderAllViews();return}
+ window.__syncInProgress=true;lastLiveSyncSucceeded=false;
+ const sessionAtStart=window.__verifiedAdminSession,status=$('#syncStatusSub'),started=performance.now();
+ status.textContent='Memuat rekap lengkap… Tunggu konfirmasi sebelum mengunduh.';
+ if(detailTabs.has(tabNow()))renderAllViews();
+ try{
+ const {data,error}=await sb.rpc('ama_admin_snapshot');
+ if(window.__verifiedAdminSession!==sessionAtStart)return;
+ if(error||!data)throw error||Error('Tidak ada respons database');
+ const {roster,psych,tracker,checkin,b7,b8}=data;
+ if(![roster,psych,tracker,b7,b8].every(Array.isArray)||!Number.isInteger(checkin?.length))throw Error('Respons database tidak lengkap');
+     const official = r => (Number(r.batch_number)===7 && /^AMA7-0(?:[0-6][0-9]|7[0-2])$/.test(r.as_id) && r.as_id!=='AMA7-000') || (Number(r.batch_number)===8 && /^AMA8-[0-9]{3}$/.test(r.as_id) && +r.as_id.slice(5)>=175 && +r.as_id.slice(5)<=261);
     const officialRoster=roster.filter(official);
     const officialIds=new Set(officialRoster.map(r=>r.as_id));
     const officialViews=[...b7,...b8].filter(r=>officialIds.has(r.as_id));
@@ -1749,18 +1747,17 @@ async function fetchAllLiveSupabaseData() {
     liveTrackerRecords=tracker;
     liveCheckinRecords=checkin;
     liveLeaderboardMap=new Map(officialViews.map(r=>[r.as_id,r]));
-    lastLiveSyncSucceeded=true;window.__syncInProgress=false;
-    renderAllViews();
-    status.textContent=`Live Supabase · ${psych.length} Asesmen · ${tracker.length} Baris Tracker (semua kategori) · ${checkin.length} Check-in · 72 B7 / 87 B8 resmi · ${new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB`;
-    showToast('Data Supabase lengkap dimuat. Rekap poin memakai view database.');
-  } catch(err) {
-    lastLiveSyncSucceeded=false;
-    status.textContent='Sinkronisasi GAGAL / data tidak terverifikasi: '+(err.message||err)+' — klik Refresh. Jangan gunakan rekap sebagai final.';
-    showToast('Sinkronisasi gagal; rekap belum terverifikasi.');
-    console.error('AMA sync:',err);
-  } finally {window.__syncInProgress=false;dashboardPJ();}
-}
 
+ lastLiveSyncSucceeded=true;fullDataAt=Date.now();window.__syncInProgress=false;
+ renderAllViews();
+ status.textContent='Rekap lengkap · '+tracker.length+' laporan · '+psych.length+' asesmen · '+checkin.length+' check-in · '+new Date(data.synced_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
+ window.__amaLoadMs=Math.round(performance.now()-started);
+ }catch(err){
+ if(window.__verifiedAdminSession!==sessionAtStart)return;
+ lastLiveSyncSucceeded=false;status.textContent='Rekap belum terverifikasi. Klik Segarkan untuk mencoba lagi.';
+ showToast('Gagal memuat rekap. Unduhan belum tersedia.');console.error('AMA sync:',err);
+ }finally{window.__syncInProgress=false;if(window.__verifiedAdminSession===sessionAtStart)dashboardPJ();}
+}
 // Push all live Supabase records to Master Spreadsheet (`1ZWV6AAJs0DyXqAYBoOZbuXK96PrilKT6JXD7loa4Vu4`)
 $('#btnPushToSheet')?.addEventListener('click', async () => {
   showToast('Mengirim seluruh data Asesmen & Tracker dari Supabase ke Spreadsheet Master...');
@@ -1819,10 +1816,10 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
   showToast('CSV Rekap 72 Duta berhasil diunduh.');
 });
 
-$('#btnRefreshCloud')?.addEventListener('click', () => fetchAllLiveSupabaseData());
+$('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.4.2-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.4.3-HR';
 
 
 
@@ -2576,12 +2573,12 @@ function unlockAdminPanel(session) {
   window.__verifiedAdminSession = session;
   document.body.classList.remove('admin-locked');
   $('#adminLoginOverlay')?.classList.add('unlocked');
-  if (typeof fetchAllLiveSupabaseData === 'function') fetchAllLiveSupabaseData();
+  loadOverview();
 }
 
 async function lockAdminPanelNow() {
   window.__verifiedAdminSession = null;
-  lastLiveSyncSucceeded=false;
+  lastLiveSyncSucceeded=false;fullDataAt=0;overviewCache=null;overviewRun++;
   liveRosterRecords=[];livePsychRecords=[];liveTrackerRecords=[];liveCheckinRecords=[];liveLeaderboardMap.clear();
   document.body.classList.add('admin-locked');
   $('#adminLoginOverlay')?.classList.remove('unlocked');
@@ -3237,7 +3234,15 @@ const dayPJ=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'});
 function dashboardPJ(){
  const ready=lastLiveSyncSucceeded&&!window.__syncInProgress;
  $('#syncPJ').textContent=ready?'Semua tim · '+$('#syncStatusSub').textContent:'Periksa status sinkronisasi di atas.';
- if(!ready)return;
+ if(!ready){
+ if(overviewCache){
+ $('#syncPJ').textContent='Ringkasan · '+new Date(overviewCache.synced_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB. Rekap lengkap dimuat saat tab dibuka.';
+ $('#todayPJ').innerHTML=overviewCache.today_tasks+' laporan tugas<small>Masuk hari ini · Buka rekap →</small>';
+ $('#auditPJ').innerHTML='Periksa laporan<small>Temuan dihitung saat rekap dibuka →</small>';
+ $('#missionsPJ').innerHTML='Kelola misi<small>Tambah, edit atau tutup misi →</small>';
+ const quick=$('#quickPJ');quick.replaceChildren();
+ const btn=document.createElement('button');btn.textContent='Pilih kegiatan dan unduh rekap →';btn.onclick=()=>goPJ('taskrekap');quick.append(btn);
+ }return}
  const now=dayPJ.format(new Date());
  $('#todayPJ').innerHTML=liveTrackerRecords.filter(r=>isWork(r)&&r.created_at&&dayPJ.format(new Date(r.created_at))===now).length+' laporan tugas<small>Masuk hari ini · Buka rekap →</small>';
  $('#auditPJ').innerHTML=$('#kpiFlaggedCount').textContent+' temuan<small>Semua tanggal · Periksa →</small>';
@@ -3260,6 +3265,7 @@ async function staff(args={}){
 }
 $('#staffForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(confirm('Beri '+d.mail+' akses rekap '+d.division+' Batch '+d.cohort+'?'))staff({...d,cohort:+d.cohort,op:'grant'})};
 function startHR(data,preview=false){
+ window.__verifiedAdminSession=null;lastLiveSyncSucceeded=false;overviewRun++;overviewCache=null;fullDataAt=0;
  const main=$('main');main.style.display='block';main.style.maxWidth='1080px';
  $('header').innerHTML='<strong>AMA-BUDDY · Ruang PJ HR</strong><button id="hrExit" class="btn">Keluar</button>';
  main.innerHTML='<div class="sheetPJ guidePJ"><h2>Rekap tim saya</h2><p>Pilih tim dan kegiatan, periksa bukti, lalu unduh daftar peserta unik atau semua laporan. Gunakan Catatan untuk meminta admin meninjau satu laporan.</p><strong>Hanya laporan yang cocok dengan akun dan kode Duta. Jumlah ini bisa lebih kecil dari rekap admin. Riwayat lama yang belum cocok perlu dicek admin.</strong></div><div class="sheetPJ"><form><select id="hrTeam" aria-label="Tim"></select><select id="hrTask" aria-label="Kegiatan"></select><button type="button" class="btn" onclick="location.reload()">Segarkan</button></form><p id="hrStatus"></p><button class="btn btn-primary" id="uniqueHR">CSV peserta unik</button> <button class="btn" id="allHR">CSV rincian</button><div id="hrList"></div></div>';
@@ -3307,4 +3313,5 @@ tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc(
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
+
 
