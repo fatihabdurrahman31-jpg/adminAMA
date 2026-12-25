@@ -639,14 +639,14 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
               <th>No</th>
               <th>ID &amp; Nama Duta</th>
               <th>Divisi &amp; Batch</th>
-              <th>Zoom</th>
-              <th>Wajib</th>
-              <th>Chal</th>
-              <th>Inis</th>
-              <th>Ref</th>
-              <th>FP</th>
-              <th>AMA</th>
-              <th>+Baru</th>
+              <th data-grad-point="0">Zoom</th>
+              <th data-grad-point="1">Wajib</th>
+              <th data-grad-point="2">Chal</th>
+              <th data-grad-point="3">Inis</th>
+              <th data-grad-point="4">Ref</th>
+              <th data-grad-point="5">FP</th>
+              <th data-grad-point="6">AMA</th>
+              <th data-grad-point="7">+Baru</th>
               <th>Total Final</th>
               <th>Nilai &amp; Status</th>
               <th>Babak 1/2/3</th>
@@ -2100,6 +2100,78 @@ function getMergedAllRoster() {
   return mergedRosterCache = Array.from(map.values()).filter(r => (r.batch_number===7 && /^AMA7-[0-9]{3}$/.test(r.code) && +r.code.slice(5)>=1 && +r.code.slice(5)<=72) || (r.batch_number===8 && /^AMA8-[0-9]{3}$/.test(r.code) && +r.code.slice(5)>=175 && +r.code.slice(5)<=261)).sort((a, b) => (a.batch_number - b.batch_number) || a.code.localeCompare(b.code));
 }
 
+
+// Rincian Batch 8: presentasi dari snapshot yang sama, tanpa query tambahan.
+// Replikasi dedup view resmi; tampilkan rincian hanya bila jumlah cocok dengan view.
+let gradB8Source=null,gradB8Index=new Map();
+function gradB8Name(v){return String(v??'').replace(/^ +| +$/g,'').toLowerCase().replace(/’/g,"'")}
+function gradB8Trim(v){return String(v??'').replace(/^ +| +$/g,'')}
+function gradB8Group(cat,title){
+  if(/final project|proyek akhir|proyek kelompok/.test(cat))return 5;
+  if(/video promosi awaremind|final journey|misi wajib|mandatory missions/.test(cat))return 1;
+  if(/kehadiran sesi zoom/.test(cat)&&/onboarding/.test(title))return 1;
+  if(/kehadiran sesi zoom|sesi tambahan|event publik/.test(cat))return 0;
+  if(/kode referral/.test(cat))return 4;
+  if(/inisiatif|promosi kegiatan/.test(cat))return 3;
+  return 2;
+}
+function gradB8DedupKey(r,cat,title){
+  const proof=gradB8Trim(r.proof_link);
+  let u='';
+  if(String(r.proof_link??'').toLowerCase().startsWith('http')){
+    if(/^https?:\/\/drive\.google\.com\/drive\/(u\/[0-9]+\/)?folders\//i.test(proof))u=proof.split('?')[0]+'|'+cat+'|'+title;
+    else if(/^https?:\/\/drive\.google\.com\/(open|uc)\?/i.test(proof)&&/[?&]id=([A-Za-z0-9_-]+)/.test(proof))u='drive-file:'+proof.match(/[?&]id=([A-Za-z0-9_-]+)/)[1];
+    else if(/^https?:\/\/drive\.google\.com\/file\/d\//i.test(proof))u='drive-file:'+(proof.split('/d/')[1]||'').split('/')[0];
+    else if(/^https?:\/\/(www\.)?youtube\.com\/watch\?/i.test(proof))u=/[?&]v=([A-Za-z0-9_-]+)/.test(proof)?'youtube:'+proof.match(/[?&]v=([A-Za-z0-9_-]+)/)[1]:proof;
+    else u=proof.split('?')[0].replace(/\/+$/,'');
+  }
+  return u?'url|'+u:'txt|'+cat+'|'+title;
+}
+function gradB8Reindex(){
+  if(gradB8Source===liveTrackerRecords)return;
+  gradB8Source=liveTrackerRecords;gradB8Index=new Map();
+  const eligible=new Map();
+  for(const r of liveTrackerRecords){
+    const meta=r.extra_meta||{},cat=gradB8Trim(r.report_category).toLowerCase(),title=gradB8Trim(r.activity_title).toLowerCase();
+    if(r.report_category==null||!(Date.parse(r.created_at)>=Date.parse('2026-11-27T17:00:00Z'))||['is_historical_baseline','is_soulcheck','is_psychometric','is_registration','annulled'].some(k=>String(meta[k])==='true')||meta.status==='rejected'||/registrasi|asesmen kapsul|daily soulcheck/.test(cat))continue;
+    const name=gradB8Name(r.full_name),key=gradB8DedupKey(r,cat,title),group=gradB8Group(cat,title),pts=Number(r.points_awarded??10);
+    if(!eligible.has(name))eligible.set(name,new Map());
+    const bucket=eligible.get(name),prev=bucket.get(key),date=String(r.created_at);
+    const item={group,pts,date,ms:Date.parse(date),ambiguous:false};
+    if(!prev||item.ms<prev.ms||(item.ms===prev.ms&&date<prev.date))bucket.set(key,item);
+    else if(item.ms===prev.ms&&date===prev.date&&(item.group!==prev.group||item.pts!==prev.pts))prev.ambiguous=true;
+  }
+  for(const [name,bucket] of eligible){
+    const points=[0,0,0,0,0,0], flags={ambiguous:false};
+    let count=0;
+    for(const item of bucket.values()){
+      if(item.ambiguous)flags.ambiguous=true;
+      if(item.group===5){if(!points[5]){points[5]=40;count++;}}
+      else{points[item.group]+=item.pts;count++;}
+    }
+    gradB8Index.set(name,{points,count,ambiguous:flags.ambiguous});
+  }
+}
+function gradB8Details(ba,v){
+  gradB8Reindex();
+  const tracker=Number(v.poin_tracker??0),daily=Number(v.poin_soulcheck??0),total=Number(v.total_poin_b8);
+  const raw=gradB8Index.get(gradB8Name(v.full_name??ba.name))||{points:[0,0,0,0,0,0],count:0,ambiguous:false};
+  const valid=!raw.ambiguous&&raw.count===Number(v.jumlah_laporan_tracker??0)&&raw.points.reduce((a,b)=>a+b,0)===tracker&&tracker+daily===total;
+  return {points:valid?raw.points:[null,null,null,null,null,null],tracker,daily,valid};
+}
+function gradPointHeaders(batch,exportMode=false){
+ if(String(batch)==='8')return ['Sesi/Event','Misi Wajib','Bonus & Lainnya','Inisiatif/Promosi','Referral','Final Project','SoulCheck','Total Tracker'];
+ if(String(batch)==='7')return exportMode?['Zoom','Misi Wajib','Challenge','Inisiatif','Referral','Final Project','Poin AMA-BUDDY','Tambahan Tracker Web']:['Zoom','Wajib','Chal','Inis','Ref','FP','AMA','+Baru'];
+ return ['Zoom / Event','Wajib','Challenge / Bonus & Lainnya','Inisiatif / Promosi','Referral','Final Project','AMA / SoulCheck','B7: +Baru / B8: Tracker'];
+}
+function gradPointValues(r){
+ if(r.batch_number===8){const d=r.b8Detail;return [...(d?.points||[null,null,null,null,null,null]),d?.daily??null,d?.tracker??null];}
+ return [r.base_zoom_pts||0,r.base_wajib_pts||0,r.base_challenge_pts||0,r.base_inisiatif_pts||0,r.base_referral_pts||0,r.displayFpPts||0,r.base_cohort_pts||0,r.addPts];
+}
+function gradPointCells(r){
+ return gradPointValues(r).map((p,i)=>'<td class="mono"'+(i===7?' style="color:var(--ok);font-weight:700;"':'')+'>'+ (p==null?'<span title="Rincian belum cocok dengan rekap resmi. Total resmi tetap ditampilkan.">—</span>':(i===7&&r.batch_number===7?'+':'')+String(p))+'</td>').join('');
+}
+
 function buildFinalGraduationRows(batchFilterVal) {
   if(!lastLiveSyncSucceeded) return [];
   return getMergedAllRoster().filter(r=>batchFilterVal==='ALL'||String(r.batch_number)===String(batchFilterVal)).map(ba=>{
@@ -2110,7 +2182,7 @@ function buildFinalGraduationRows(batchFilterVal) {
     const add=b8?Number(v.poin_tracker??0)+Number(v.poin_soulcheck??0):Number(v.tambahan_poin_bersih??0);
     const psych=livePsychRecords.filter(p=>p.as_id===ba.code);
     const stage=k=>psych.find(p=>String(p.assessment_type).toLowerCase()===k);
-    return {...ba,official_base_total:base,addPts:add,b8DailyCheckinPts:b8?Number(v.poin_soulcheck??0):0,
+    return {...ba,b8Detail:b8?gradB8Details(ba,v):null,official_base_total:base,addPts:add,b8DailyCheckinPts:b8?Number(v.poin_soulcheck??0):0,
       newReportCount:Number(b8?v.jumlah_laporan_tracker:v.laporan_unik_baru)||0,displayFpPts:Number(ba.base_final_project_pts??0),
       finalTotal:Number(b8?v.total_poin_b8:v.total_final),gradeLetter:v.nilai_huruf??'-',gradeLabel:v.status_kelulusan??'-',gradStatus:v.status_kelulusan??'-',
       hasPre:b8?!!v.sudah_pretest:!!stage('pretest'),hasMid:b8?!!v.sudah_midtest:!!stage('midtest'),hasPost:b8?!!v.sudah_posttest:!!stage('posttest'),
@@ -2124,7 +2196,9 @@ function renderGraduationAndBatchViews() {
   const teamF = $('#adminTeamFilter')?.value || 'ALL';
   const batchF = $('#gradBatchFilter')?.value || '8';
 
+  document.querySelectorAll('[data-grad-point]').forEach(th=>{th.textContent=gradPointHeaders(batchF)[Number(th.dataset.gradPoint)]});
   const rows = tabNow()==='graduation'?buildFinalGraduationRows(batchF):[];
+  if($('#gradTableSub'))$('#gradTableSub').textContent=String(batchF)==='7'?'Rincian poin dasar Batch 7 dan tambahan tracker resmi.':'Batch 8: Total Tracker adalah subtotal enam kategori tugas (jangan dijumlah ulang); SoulCheck terpisah. Tanda — berarti rincian belum cocok dengan rekap resmi. Total Final tetap bersumber dari database.';
   const visible = rows.filter(r => {
     if (teamF !== 'ALL' && !String(r.team || '').toUpperCase().includes(teamF)) return false;
     if (q) {
@@ -2184,14 +2258,7 @@ function renderGraduationAndBatchViews() {
           <div style="font-size:12px;font-weight:700;">${esc(r.team.split('—')[0].trim())}</div>
           <span class="pill ${r.cohort_status === 'alumni' ? 'pill-warn' : 'pill-ok'}" style="font-size:10px;">Batch ${r.batch_number} · ${r.cohort_status === 'alumni' ? 'ALUMNI' : 'AKTIF'}</span>
         </td>
-        <td class="mono">${r.base_zoom_pts || 0}</td>
-        <td class="mono">${r.base_wajib_pts || 0}</td>
-        <td class="mono">${r.base_challenge_pts || 0}</td>
-        <td class="mono">${r.base_inisiatif_pts || 0}</td>
-        <td class="mono">${r.base_referral_pts || 0}</td>
-        <td class="mono" style="font-weight:${r.displayFpPts ? 800 : 400};color:${r.displayFpPts ? 'var(--ok)' : 'var(--ink-muted)'};">${r.displayFpPts || 0}</td>
-        <td class="mono">${r.base_cohort_pts || 0}</td>
-        <td class="mono" style="color:var(--ok);font-weight:700;">+${r.addPts}</td>
+        ${gradPointCells(r)}
         <td class="mono" style="font-size:14px;font-weight:800;color:var(--primary-dark);">${r.finalTotal}</td>
         <td>
           <span class="pill ${r.finalTotal >= 161 ? 'pill-ok' : (r.finalTotal >= 70 ? 'pill-warn' : 'pill-danger')}">${r.gradeLetter} · ${r.gradStatus}</span>
@@ -2293,17 +2360,14 @@ $('#btnCopyReadySheet')?.addEventListener('click', async () => {
   const rows = buildFinalGraduationRows(batchF);
   const headers = [
     'No', 'AS_ID', 'Nama Lengkap', 'Divisi', 'Batch', 'Status', 'Kode Referral', 'Email',
-    'Zoom', 'Misi Wajib', 'Challenge', 'Inisiatif', 'Referral', 'Final Project', 'Poin AMA-BUDDY',
-    'Tambahan Tracker Web', 'TOTAL POIN FINAL', 'NILAI HURUF', 'STATUS KELULUSAN', 'Babak 1', 'Babak 2', 'Babak 3', 'Hari Jurnal'
+    ...gradPointHeaders(batchF,true), 'TOTAL POIN FINAL', 'NILAI HURUF', 'STATUS KELULUSAN', 'Babak 1', 'Babak 2', 'Babak 3', 'Hari Jurnal'
   ];
   const lines = [headers.join('\t')];
   rows.forEach((r, idx) => {
     lines.push([
       idx + 1, r.code, r.name, r.team.split('—')[0].trim(), r.batch_number, r.cohort_status.toUpperCase(),
       r.referral_code, r.email || '-',
-      r.base_zoom_pts || 0, r.base_wajib_pts || 0, r.base_challenge_pts || 0, r.base_inisiatif_pts || 0,
-      r.base_referral_pts || 0, r.base_final_project_pts || 0, r.base_cohort_pts || 0,
-      r.addPts, r.finalTotal, r.gradeLetter, r.gradStatus,
+      ...gradPointValues(r).map(v=>v??''), r.finalTotal, r.gradeLetter, r.gradStatus,
       r.hasPre ? 'SELESAI' : 'BELUM', r.hasMid ? 'SELESAI' : 'BELUM', r.hasPost ? 'SELESAI' : 'BELUM', r.journalDays
     ].join('\t'));
   });
@@ -2328,15 +2392,12 @@ $('#btnExportFinalCsv')?.addEventListener('click', () => {
   const rows = buildFinalGraduationRows(batchF);
   const headers = [
     'No', 'AS_ID', 'Nama Lengkap', 'Divisi', 'Batch', 'Status', 'Kode Referral', 'Email',
-    'Zoom', 'Misi Wajib', 'Challenge', 'Inisiatif', 'Referral', 'Final Project', 'Poin AMA-BUDDY',
-    'Tambahan Tracker Web', 'TOTAL POIN FINAL', 'NILAI HURUF', 'STATUS KELULUSAN', 'Babak 1', 'Babak 2', 'Babak 3', 'Hari Jurnal'
+    ...gradPointHeaders(batchF,true), 'TOTAL POIN FINAL', 'NILAI HURUF', 'STATUS KELULUSAN', 'Babak 1', 'Babak 2', 'Babak 3', 'Hari Jurnal'
   ];
   const data=rows.map((r,idx)=>[
       idx + 1, r.code, r.name, r.team.split('—')[0].trim(), r.batch_number, r.cohort_status.toUpperCase(),
       r.referral_code, r.email || '-',
-      r.base_zoom_pts || 0, r.base_wajib_pts || 0, r.base_challenge_pts || 0, r.base_inisiatif_pts || 0,
-      r.base_referral_pts || 0, r.base_final_project_pts || 0, r.base_cohort_pts || 0,
-      r.addPts, r.finalTotal, r.gradeLetter, r.gradStatus,
+      ...gradPointValues(r).map(v=>v??''), r.finalTotal, r.gradeLetter, r.gradStatus,
       r.hasPre ? 'SELESAI' : 'BELUM', r.hasMid ? 'SELESAI' : 'BELUM', r.hasPost ? 'SELESAI' : 'BELUM', r.journalDays
     ]);
   if(amaDownloadXlsx(headers,data,`REKAP_FINAL_PENILAIAN_AMA_BATCH_${batchF}`,'Nilai Akhir',[0,4,8,9,10,11,12,13,14,15,16,22]))showToast(`File Excel Rekap Final (${rows.length} Duta) berhasil diunduh!`);
