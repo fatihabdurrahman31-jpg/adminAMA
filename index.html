@@ -579,7 +579,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
 
   <!-- Global Search & Filter Bar -->
   
-<section id="view-home" class="tab-view hidden">
+<section id="view-home" class="tab-view">
 <div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh CSV<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
 <div class="sheetPJ"><h2>Ringkasan hari ini</h2><p id="syncPJ">Menunggu data terbaru…</p><div class="flowPJ"><button data-go="taskrekap" id="todayPJ">Rekap tugas</button><button data-go="audit" id="auditPJ">Perlu ditinjau</button><button data-go="missions" id="missionsPJ">Kelola misi</button></div></div>
 <div class="sheetPJ"><h2>Rekap cepat</h2><p>Pilih kegiatan untuk melihat siapa yang sudah melapor. Jumlah laporan bisa lebih besar dari jumlah peserta.</p><div id="quickPJ" class="flowPJ"></div></div></section>
@@ -1714,16 +1714,21 @@ document.addEventListener('click', e => {
   }
 });
 
-// Tab Switching
+// Tab Switching: synchronize visible panel before starting any data request.
+function showAdminTab(target) {
+  if(!document.getElementById('view-'+target))return;
+  $$('.nav-tab').forEach(b => b.classList.toggle('active',b.dataset.tab===target));
+  $$('.tab-view').forEach(v => v.classList.toggle('hidden',v.id!=='view-'+target));
+  $('.filter-bar').hidden=!['graduation','accounts','audit','psych','batchmgr','tracker'].includes(target);
+}
 $$('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => {
-    $$('.nav-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const target = btn.dataset.tab;
- $('.filter-bar').hidden=!['graduation','accounts','audit','psych','batchmgr','tracker'].includes(target);
- if(target==='staff')staff();
- if(detailTabs.has(target))fetchAllLiveSupabaseData(false);else if(target==='home'){dashboardPJ();if(!overviewCache)loadOverview();}
-    $$('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + target));
+    if(!window.__verifiedAdminSession)return;
+    const target=btn.dataset.tab;
+    showAdminTab(target);
+    if(target==='staff')staff();
+    if(detailTabs.has(target))fetchAllLiveSupabaseData(false);
+    else if(target==='home'){dashboardPJ();if(!overviewCache)loadOverview();}
   });
 });
 
@@ -1739,6 +1744,7 @@ async function loadOverview(){
  if(!window.__verifiedAdminSession||!sb)return;
  const session=window.__verifiedAdminSession,run=++overviewRun;
  const status=$('#syncStatusSub');status.textContent='Memuat ringkasan…';
+ if(!overviewCache&&!lastLiveSyncSucceeded)$('#syncPJ').textContent='Memuat ringkasan terbaru…';
  try{
  const {data,error}=await sb.rpc('ama_admin_overview');
  if(session!==window.__verifiedAdminSession||run!==overviewRun)return;
@@ -1746,7 +1752,7 @@ async function loadOverview(){
  overviewCache=data;
  if(!window.__syncInProgress)status.textContent='Ringkasan terbaru · '+new Date(data.synced_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
  dashboardPJ();
- }catch(err){if(session!==window.__verifiedAdminSession||run!==overviewRun)return;status.textContent='Ringkasan belum termuat. Klik Segarkan untuk mencoba lagi.';console.error('AMA overview:',err);}
+ }catch(err){if(session!==window.__verifiedAdminSession||run!==overviewRun)return;status.textContent='Ringkasan belum termuat. Klik Segarkan untuk mencoba lagi.';if(!overviewCache&&!lastLiveSyncSucceeded)$('#syncPJ').textContent=status.textContent;console.error('AMA overview:',err);}
 }
 async function fetchAllLiveSupabaseData(force=true){
  if(!window.__verifiedAdminSession||!sb||window.__syncInProgress)return;
@@ -1843,7 +1849,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(tabNow()==='missions')loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6.7-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.8-HR';
 
 
 
@@ -2595,6 +2601,13 @@ if (rpcErr || isAdmin !== true) {
 
 function unlockAdminPanel(session) {
   window.__verifiedAdminSession = session;
+  showAdminTab('home');
+  // Reset the visible summary before requesting data for this verified session.
+  $('#syncPJ').textContent='Memuat ringkasan terbaru…';
+  $('#todayPJ').textContent='Rekap tugas';
+  $('#auditPJ').textContent='Perlu ditinjau';
+  $('#missionsPJ').textContent='Kelola misi';
+  $('#quickPJ').replaceChildren();
   document.body.classList.remove('admin-locked');
   $('#adminLoginOverlay')?.classList.add('unlocked');
   loadOverview();
@@ -3382,6 +3395,7 @@ function dashboardPJ(){
  const ready=lastLiveSyncSucceeded&&!window.__syncInProgress;
  $('#syncPJ').textContent=ready?'Semua tim · '+$('#syncStatusSub').textContent:'Periksa status sinkronisasi di atas.';
  if(!ready){
+ if(!overviewCache)$('#syncPJ').textContent=$('#syncStatusSub').textContent;
  if(overviewCache){
  $('#syncPJ').textContent='Ringkasan · '+new Date(overviewCache.synced_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB. Rekap lengkap dimuat saat tab dibuka.';
  $('#todayPJ').innerHTML=overviewCache.today_tasks+' laporan tugas<small>Masuk hari ini · Buka rekap →</small>';
