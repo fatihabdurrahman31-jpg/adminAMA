@@ -455,7 +455,9 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
 #view-missions .mission-panel{max-width:none!important}#missionList{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}#missionList>div{background:#faf8fd;overflow-wrap:anywhere}#missionList>div>div{flex-basis:100%!important}#missionCreateForm label{font-size:14px!important}#missionCreateForm textarea{min-height:90px}#view-taskrekap .task-rekap-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#view-taskrekap label{flex:1 1 200px;min-width:0}#view-taskrekap select,#view-taskrekap input{display:block;width:100%;padding:10px;border-radius:9px;border:1px solid var(--line)}
 @media(min-width:1050px){body .container{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 30px}body .container>*{grid-column:2}body .container .nav-tabs{grid-column:1;grid-row:1/15;display:flex;flex-direction:column;align-self:start;position:sticky;top:18px;max-height:95vh;overflow:auto;flex-wrap:nowrap}body .nav-tab{width:100%}}
 @media(max-width:1049px){body .nav-tabs{flex-wrap:nowrap;overflow:auto}body .nav-tab{flex:none}body .panel,.sheetPJ{padding:15px}.brand-sub{overflow-wrap:anywhere;white-space:normal}.top-actions{flex-wrap:wrap}body .container{display:block}.flowPJ>*{flex-basis:100%}}
-</style></head>
+</style><style>.awHead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}.awHead h2{margin:0 0 8px;color:#362442;font:700 28px Georgia,serif}.awHead p,.awDetails p{color:#6c6176;font-size:14px;line-height:1.55;margin:0}.awActions{display:flex;gap:8px;flex-wrap:wrap}.awMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.awMetrics>div{padding:16px;background:#f7f3fa;border:1px solid #e8deef;border-radius:12px}.awMetrics small,.awMetrics b{display:block}.awMetrics small{font-size:12px;color:#766783}.awMetrics b{color:#553277;font-size:28px;margin-top:6px}.awNote{font-size:13px;line-height:1.6;color:#766783;background:#faf8fc;padding:12px;border-radius:9px;margin:14px 0}.awGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.awCat{font:inherit;cursor:pointer;text-align:left;border:1px solid #e6ddec;border-radius:12px;padding:14px;background:#fff;color:#342443;min-width:0}.awCat span,.awCat small{display:block;overflow-wrap:anywhere}.awCat span{font-weight:700;font-size:14px}.awCat small{font-size:12px;color:#796887;margin-top:7px}.awCat.on{background:#eee7f6;border-color:#8e71b1}.awDetails{border-top:1px solid #e6ddec;padding-top:18px}.awDetails h3{font-size:19px;margin:0 0 7px;color:#362442}.awScroll{overflow:auto;margin-top:16px}.awScroll table{width:100%;min-width:630px;border-collapse:collapse;font-size:13px}.awScroll th,.awScroll td{text-align:left;padding:12px;border-bottom:1px solid #eae4ef;vertical-align:top}.awScroll th{color:#6c6176;background:#f7f3fa}.awScroll td small{display:block;color:#766783;margin-top:4px}.awBadge{background:#f2eafa;color:#654487;border-radius:20px;padding:5px 9px;white-space:nowrap;font-size:11px}@media(max-width:800px){.awHead{flex-direction:column}.awMetrics,.awGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){.awGrid{grid-template-columns:1fr}.awHead h2{font-size:24px}.awActions{width:100%}.awActions button{flex:1}}
+</style>
+</head>
 <body class="admin-locked">
 
 <!-- V2.1: Overlay Login Admin Supabase Auth (Terverifikasi DB is_ama_admin) -->
@@ -542,7 +544,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
   </section>
 
   <!-- Navigation Tabs -->
-  <nav class="nav-tabs" role="tablist"><button type="button" class="nav-tab active" data-tab="home">Ringkasan</button><button type="button" class="nav-tab" data-tab="taskrekap">Rekap tugas</button><button type="button" class="nav-tab" data-tab="agenda">Jadwal tugas</button><button type="button" class="nav-tab" data-tab="missions">Kelola misi</button><button type="button" class="nav-tab" data-tab="graduation">Nilai akhir</button><button type="button" class="nav-tab" data-tab="audit">Perlu ditinjau</button><button type="button" class="nav-tab" data-tab="tracker">Laporan tugas</button><button type="button" class="nav-tab" data-tab="accounts">Profil Duta</button><button type="button" class="nav-tab" data-tab="batchmgr">Direktori tim</button><button type="button" class="nav-tab" data-tab="psych">Asesmen</button><button type="button" class="nav-tab" data-tab="staff">Akses PJ</button></nav><div hidden>
+  <nav class="nav-tabs" role="tablist"><button type="button" class="nav-tab active" data-tab="home">Ringkasan</button><button type="button" class="nav-tab" data-tab="taskrekap">Rekap tugas</button><button type="button" class="nav-tab" data-tab="agenda">Jadwal tugas</button><button type="button" class="nav-tab" data-tab="missions">Kelola misi</button><button type="button" class="nav-tab" data-tab="graduation">Nilai akhir</button><button type="button" class="nav-tab" data-tab="awards">Awarding</button><button type="button" class="nav-tab" data-tab="audit">Perlu ditinjau</button><button type="button" class="nav-tab" data-tab="tracker">Laporan tugas</button><button type="button" class="nav-tab" data-tab="accounts">Profil Duta</button><button type="button" class="nav-tab" data-tab="batchmgr">Direktori tim</button><button type="button" class="nav-tab" data-tab="psych">Asesmen</button><button type="button" class="nav-tab" data-tab="staff">Akses PJ</button></nav><div hidden>
     <button type="button" class="legacy-nav" data-old-tab="graduation">
       <span>Rekap Nilai Final &amp; Ekspor Spreadsheet</span>
       <span class="tab-count mono" id="tabBadgeGrad">87</span>
@@ -583,7 +585,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
 <div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh Excel<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
 <div class="sheetPJ"><h2>Ringkasan hari ini</h2><p id="syncPJ">Menunggu data terbaru…</p><div class="flowPJ"><button data-go="taskrekap" id="todayPJ">Rekap tugas</button><button data-go="audit" id="auditPJ">Perlu ditinjau</button><button data-go="missions" id="missionsPJ">Kelola misi</button></div></div>
 <div class="sheetPJ"><h2>Rekap cepat</h2><p>Pilih kegiatan untuk melihat siapa yang sudah melapor. Jumlah laporan bisa lebih besar dari jumlah peserta.</p><div id="quickPJ" class="flowPJ"></div></div></section>
-<section id="view-agenda" class="tab-view hidden sheetPJ"><h2>Jadwal tugas</h2><label>Batch <select id="adminAgendaBatch" class="btn"><option value="8">Batch 8</option><option value="7">Batch 7</option></select></label><div id="adminAgendaRows"></div></section><section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Pilih satu divisi atau Semua tim untuk satu batch. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option value="ALL">Semua tim</option><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
+<section id="view-awards" class="tab-view hidden sheetPJ"><div id="adminAwardRoot"></div></section><section id="view-agenda" class="tab-view hidden sheetPJ"><h2>Jadwal tugas</h2><label>Batch <select id="adminAgendaBatch" class="btn"><option value="8">Batch 8</option><option value="7">Batch 7</option></select></label><div id="adminAgendaRows"></div></section><section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Pilih satu divisi atau Semua tim untuk satu batch. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option value="ALL">Semua tim</option><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
     <input type="search" id="adminSearchInput" placeholder="Cari nama duta, alamat email, kode referral, judul karya, atau alasan temuan...">
     <select id="adminTeamFilter">
       <option value="ALL">Semua Divisi (4 Tim Hormon)</option>
@@ -1726,6 +1728,7 @@ $$('.nav-tab').forEach(btn => {
     if(!window.__verifiedAdminSession)return;
     const target=btn.dataset.tab;
     showAdminTab(target);
+    if(target==='awards'){const session=window.__verifiedAdminSession;amaAwardMount($('#adminAwardRoot'),{active:()=>window.__verifiedAdminSession===session&&tabNow()==='awards'});}
     if(target==='staff')staff();
     if(target==='agenda')renderAdminAgenda();
     if(detailTabs.has(target))fetchAllLiveSupabaseData(false);
@@ -1899,7 +1902,7 @@ $('#btnExportCleanCsv')?.addEventListener('click', () => {
   if(amaDownloadXlsx(headers,rows,'Rekap_Admin_72_Duta_AMA_Batch7','Rekap Batch 7',[5,6,7]))showToast('Excel Rekap Batch 7 berhasil diunduh.');
 });
 
-$('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(['missions','agenda'].includes(tabNow()))loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
+$('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(['missions','agenda'].includes(tabNow()))loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else if(tabNow()==='awards')$('#adminAwardRoot [data-award-refresh]')?.click();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
 window.__ADMIN_BUILD_VERSION = 'V2.6.10-HR';
@@ -2706,6 +2709,7 @@ function unlockAdminPanel(session) {
 }
 
 async function lockAdminPanelNow() {
+  document.getElementById('adminAwardRoot')?.replaceChildren();
   window.__verifiedAdminSession = null;
   lastLiveSyncSucceeded=false;fullDataAt=0;overviewCache=null;overviewRun++;
   liveRosterRecords=[];livePsychRecords=[];liveTrackerRecords=[];liveCheckinRecords=[];liveLeaderboardMap.clear();
@@ -3541,6 +3545,64 @@ async function staff(args={}){
  $('#staffNotes').innerHTML=(data.notes||[]).map(n=>'<article><b>'+esc(n.full_name)+' · '+esc(n.activity_title)+'</b><p>'+esc(n.note)+'</p>'+esc(n.email)+' · '+esc(new Date(n.logged).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))+' WIB</article>').join('')||'Belum ada catatan.';
 }
 $('#staffForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(confirm('Beri '+d.mail+' akses rekap '+d.division+' Batch '+d.cohort+'?'))staff({...d,cohort:+d.cohort,op:'grant'})};
+/* Awarding Batch 8 — read-only, scoped, loaded only when opened */
+const AMA_AWARD_TEAMS=['DOPAMINE','OXYTOCIN','SEROTONIN','ENDORPHIN'];
+function amaAwardRank(rows,key,limit){
+ const ordered=rows.filter(r=>Number(r[key])>0).slice().sort((a,b)=>Number(b[key])-Number(a[key])||String(a.code).localeCompare(String(b.code)));
+ let rank=0,last=null;
+ return ordered.flatMap((r,i)=>{const value=Number(r[key]);if(value!==last){rank=i+1;last=value}return rank<=limit?[{...r,rank,value}]:[]});
+}
+function amaAwardCategories(rows){
+ const auto=(name,desc,key,limit,unit)=>({name,desc,unit,manual:false,rows:amaAwardRank(rows,key,limit)});
+ const evidence=(key)=>rows.filter(r=>Number(r[key])>0).map(r=>({...r,value:Number(r[key]),rank:'—'})).sort((a,b)=>b.value-a.value||String(a.code).localeCompare(String(b.code)));
+ return [
+ auto('The Outstanding Ambassador','Poin resmi tertinggi; termasuk seri pada peringkat pertama.','points',1,'poin'),
+ auto('The Referral Champion','3 posisi teratas berdasarkan klaim unik; bukti transaksi tetap perlu diperiksa.','referrals',3,'klaim unik'),
+ auto('The Consistency Champion','3 posisi teratas berdasarkan hari SoulCheck unik dari dua sumber.','days',3,'hari'),
+ auto('The Most Engaged Ambassador','3 posisi teratas berdasarkan kegiatan unik; laporan gabungan perlu diperiksa.','events',3,'kegiatan'),
+ {name:'Group MVP',desc:'3 posisi teratas dari masing-masing tim, termasuk seri.',unit:'poin',manual:false,rows:AMA_AWARD_TEAMS.flatMap(t=>amaAwardRank(rows.filter(r=>r.team===t),'points',3))},
+ {name:'The Creative Storyteller',desc:'Kandidat dengan bukti karya; kualitas konten dinilai juri (3 penghargaan).',unit:'bukti karya',manual:true,rows:evidence('creative')},
+ {name:'The Best Advocate',desc:'Kandidat dengan bukti kontribusi; dampak advokasi dinilai juri (3 penghargaan).',unit:'bukti kontribusi',manual:true,rows:evidence('advocate')},
+ {name:'The Best Team',desc:'Empat tim menjadi kandidat. Jumlah pengirim proyek bukan skor kualitas proyek (1 penghargaan).',unit:'pengirim proyek',manual:true,rows:AMA_AWARD_TEAMS.map(t=>({code:'—',full_name:t,team:t,rank:'—',value:rows.filter(r=>r.team===t&&Number(r.project_reports)>0).length}))},
+ {name:'The Ultimate Mind-Captain',desc:'Daftar peran kapten yang tercatat; lengkapi dengan konfirmasi HR sebelum penilaian kepemimpinan (1 penghargaan).',unit:'',manual:true,rows:rows.filter(r=>/captain|kapten|ketua/i.test(r.position_role||'')).map(r=>({...r,rank:'—',value:r.position_role}))}
+ ];
+}
+function amaAwardMount(root,{active}){
+ if(!root)return;
+ const instance=Symbol();root.__awardInstance=instance;
+ let selected=0,categories=[],asOf='',busy=false;
+ const current=()=>root.isConnected&&root.__awardInstance===instance&&active();
+ const e=esc, format=(v)=>typeof v==='number'?v.toLocaleString('id-ID'):String(v??'—');
+ const cell=v=>e(format(v));
+ function render(){
+ if(!current())return;
+ const auto=categories.filter(c=>!c.manual).flatMap(c=>c.rows), unique=new Set(auto.map(r=>r.code)).size;
+ const cat=categories[selected];
+ root.innerHTML='<div class="awHead"><div><h2>Nominasi Awarding · Batch 8</h2><p>Rekap otomatis dari Supabase. Hasil sementara, bukan keputusan penerbitan.</p></div><div class="awActions"><button class="btn" data-award-refresh'+(busy?' disabled':'')+'>'+ (busy?'Memuat…':'Segarkan')+'</button><button class="btn btn-primary" data-award-export '+(!cat||busy?'disabled':'')+'>Unduh semua nominasi (.xlsx)</button></div></div>'+
+ (cat?'<div class="awMetrics"><div><small>Peserta resmi</small><b>87</b></div><div><small>Nominasi otomatis</small><b>'+auto.length+'</b></div><div><small>Duta unik</small><b>'+unique+'</b></div><div><small>Kategori penilaian juri</small><b>4</b></div></div><p class="awNote">Peringkat seri pada batas kuota tetap masuk. Periksa kelayakan, status SP, bukti dan data akhir sebelum menetapkan pemenang. Diperbarui: '+e(asOf)+'</p><div class="awGrid">'+categories.map((c,i)=>'<button type="button" class="awCat'+(i===selected?' on':'')+'" data-award-cat="'+i+'" aria-pressed="'+(i===selected)+'"><span>'+e(c.name)+'</span><small>'+ (c.manual?'Penilaian juri':'Otomatis')+' · '+c.rows.length+' kandidat</small></button>').join('')+'</div><div class="awDetails"><h3>'+e(cat.name)+'</h3><p>'+e(cat.desc)+'</p><div class="awScroll"><table><thead><tr><th>Peringkat</th><th>Nama / ID Duta</th><th>Tim</th><th>'+ (cat.manual?'Indikator bukti / peran':'Hasil')+'</th><th>Status</th></tr></thead><tbody>'+ (cat.rows.length?cat.rows.map(r=>'<tr><td>'+cell(r.rank)+'</td><td><strong>'+cell(r.full_name)+'</strong><small>'+cell(r.code)+'</small></td><td>'+cell(r.team)+'</td><td><strong>'+cell(r.value)+'</strong> '+e(cat.unit)+(selected===1?'<small>'+cell(r.referral_links)+' klaim dengan link</small>':selected===3?'<small>'+cell(r.event_reports)+' laporan masuk</small>':'')+'</td><td><span class="awBadge">'+(cat.manual?'Perlu penilaian':'Nominasi sementara')+'</span></td></tr>').join(''):'<tr><td colspan="5">Belum ada kandidat tercatat. HR dapat memeriksa daftar tim dan bukti tugas.</td></tr>')+'</tbody></table></div></div>':'<p role="status" class="awNote">Memuat nominasi dari Supabase…</p>');
+ }
+ async function refresh(){
+ if(busy||!current())return;
+ busy=true;categories=[];render();
+ try{
+  const {data,error}=await sb.rpc('ama_award_nominees_b8');
+  if(!current())return;
+  if(error||data?.batch!==8||!Array.isArray(data.rows)||data.rows.length!==87||new Set(data.rows.map(r=>r.code)).size!==87)throw Error('Rekap belum lengkap atau akses tidak tersedia');
+  categories=amaAwardCategories(data.rows);asOf=new Date(data.as_of).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';busy=false;render();
+ }catch(err){if(!current())return;busy=false;root.innerHTML='<h2>Nominasi Awarding · Batch 8</h2><p role="alert" class="awNote">Nominasi belum dapat dimuat. Pastikan akun memiliki akses seluruh tim Batch 8. Data tidak diubah.</p><button class="btn" data-award-refresh>Coba lagi</button>';}
+ }
+ root.onclick=event=>{
+ if(!current())return;
+ if(event.target.closest('[data-award-refresh]')){refresh();return}
+ const button=event.target.closest('[data-award-cat]');if(button){selected=Number(button.dataset.awardCat);render();return}
+ if(event.target.closest('[data-award-export]')&&categories.length&&!busy){
+ const out=categories.flatMap(c=>c.rows.map(r=>[c.name,r.rank,r.code,r.full_name,r.team,r.value,c.unit,c.manual?'Perlu penilaian juri':'Nominasi sementara',asOf]));
+ amaDownloadXlsx(['Kategori','Peringkat','Kode Duta','Nama','Tim','Hasil / indikator','Satuan','Status','Waktu rekap WIB'],out,'AMA_B8_NOMINASI_AWARDING','Nominasi Awarding',[1,5]);
+ }
+ };
+ refresh();
+}
+
 function startHR(data,preview=false){
  window.__verifiedAdminSession=null;lastLiveSyncSucceeded=false;overviewRun++;overviewCache=null;fullDataAt=0;
  document.body.classList.remove('admin-locked');$('#adminLoginOverlay').classList.add('unlocked');
@@ -3552,7 +3614,7 @@ function startHR(data,preview=false){
  @media(max-width:900px){.hrShell{grid-template-columns:1fr}.hrSide{padding:12px;border-right:0;border-bottom:1px solid #e5dfeb;display:flex;overflow:auto;gap:4px}.hrSide strong,.hrSide small{display:none}.hrSide button{width:auto;white-space:nowrap}.hrContent{padding:18px}.hrMetric{grid-template-columns:repeat(2,1fr)}.hrGrid{grid-template-columns:1fr}.hrFilters{grid-template-columns:1fr}.hrIntro{align-items:start;flex-direction:column}.hrScope{max-width:100%}.hrRow{align-items:start}}
  `;document.head.append(style);
  $('header').innerHTML='<strong>AMA-BUDDY <span style="font-weight:400;color:#9989a6">/ Ruang kerja HR</span></strong><div class="hrActions"><button class="btn" id="hrTutorialOpen">Panduan</button><button class="btn" id="hrRefresh">Segarkan data</button><button class="btn" id="hrExit">Keluar</button></div>';
- main.innerHTML='<div class="hrShell"><nav class="hrSide"><strong>PENGELOLAAN DUTA</strong>'+['Ringkasan','Validasi tugas','Peserta','Rekap kegiatan','Persiapan dokumen','Jadwal tugas'].map((t,i)=>'<button data-hr-tab="'+i+'">'+t+'</button>').join('')+'<small>Seluruh pekerjaan tersimpan di Supabase. Gunakan akun pengurus milikmu sendiri.</small></nav><div class="hrContent"><div class="hrIntro"><div><h1 id="hrHeading">Ringkasan</h1><p id="hrSubtitle"></p></div><select class="hrScope" style="max-width:280px" id="hrTeam" aria-label="Cakupan tim"></select></div><div id="hrNotice" role="status" class="hrHelp" style="margin-bottom:18px"></div><div id="hrPage"></div></div></div>';
+ main.innerHTML='<div class="hrShell"><nav class="hrSide"><strong>PENGELOLAAN DUTA</strong>'+['Ringkasan','Validasi tugas','Peserta','Rekap kegiatan','Persiapan dokumen','Jadwal tugas','Awarding'].map((t,i)=>'<button data-hr-tab="'+i+'">'+t+'</button>').join('')+'<small>Seluruh pekerjaan tersimpan di Supabase. Gunakan akun pengurus milikmu sendiri.</small></nav><div class="hrContent"><div class="hrIntro"><div><h1 id="hrHeading">Ringkasan</h1><p id="hrSubtitle"></p></div><select class="hrScope" style="max-width:280px" id="hrTeam" aria-label="Cakupan tim"></select></div><div id="hrNotice" role="status" class="hrHelp" style="margin-bottom:18px"></div><div id="hrPage"></div></div></div>';
  $('#hrTutorialOpen').onclick=tutorialHR;
  let live=true;
  $('#hrExit').onclick=async()=>{live=false;main.replaceChildren();await sb.auth.signOut({scope:'local'});location.reload()};
@@ -3579,12 +3641,15 @@ function startHR(data,preview=false){
  function draw(){
  const records=all(),members=people(),g=groups(),pending=records.filter(x=>state(x)==='pending');
  $$('.hrSide button').forEach(b=>b.classList.toggle('on',+b.dataset.hrTab===view));
- $('#hrHeading').textContent=['Ringkasan kerja HR','Validasi tugas','Direktori peserta','Rekap per kegiatan','Persiapan SKPI & sertifikat','Jadwal tugas'][view];
+ $('#hrHeading').textContent=['Ringkasan kerja HR','Validasi tugas','Direktori peserta','Rekap per kegiatan','Persiapan SKPI & sertifikat','Jadwal tugas','Nominasi Awarding'][view];
  $('#hrSubtitle').textContent=team.selectedOptions[0]?.textContent||'';
  $('#hrNotice').textContent=busy?'Memperbarui data…':'Laporan dimuat '+wib(updated)+(dir?' · Data peserta dan poin resmi tersedia.':dirError?' · '+dirError:' · Memuat direktori peserta…');
+ if(view===6&&$('#hrAwardRoot')?.dataset.scope===team.value)return;
  let content='';
  if(view===0){
  content='<div class="hrMetric">'+metric('Peserta dalam cakupan',dir?members.length:'—',2)+metric('Laporan tugas',records.length,1)+metric('Menunggu validasi',pending.length,1)+metric('Laporan valid',records.filter(x=>state(x)==='approved').length,1)+'</div><div class="hrGrid"><section class="hrBox"><h2>Mulai dari laporan yang belum diperiksa</h2><p class="hrHelp">Buka bukti, cocokkan dengan petunjuk misi, lalu simpan keputusan. Penilaian mengikuti poin rubrik.</p>'+pending.slice(0,5).map(r=>'<div class="hrRow"><div><b>'+esc(r.full_name)+'</b><small>'+esc(r.activity_title||r.report_category)+' · '+esc(r.team)+'</small></div><button class="btn" data-score="'+esc(r.id)+'">Periksa</button></div>').join('')+(pending.length?'':'<div class="hrEmpty">Tidak ada tugas yang menunggu validasi.</div>')+'<button class="btn btn-primary" data-open="1">Buka daftar validasi →</button></section><aside><section class="hrBox"><h2>Alur kerja hari ini</h2><div class="hrRow">1. Validasi bukti tugas</div><div class="hrRow">2. Cek pencapaian setiap peserta</div><div class="hrRow">3. Unduh rekap kegiatan</div><div class="hrRow">4. Siapkan data dokumen</div></section><section class="hrBox"><h2>Perlu dicocokkan</h2><p class="hrHelp">Laporan lama yang cocok ditandai di Validasi tugas. Cek peserta bertanda “Cek email akun” di menu Peserta. Jangan beri nilai nol hanya karena akun belum cocok. Diary tidak memerlukan unggahan.</p></section></aside></div>';
+ }else if(view===6){
+ content='<section class="hrBox"><div id="hrAwardRoot"></div></section>';
  }else if(view===5){
  content='<section class="hrBox"><h2>Agenda Batch '+cohort()+'</h2>'+amaAgendaHTML(cohort(),agendaMissions,agendaState)+'</section>';
  }else if([2,4].includes(view)){
@@ -3593,7 +3658,7 @@ function startHR(data,preview=false){
  content='<section class="hrBox"><p class="hrHelp">Pilih dimensi rubrik untuk memeriksa tugas sejenis. Judul karya peserta tetap tersedia di tabel. Daily SoulCheck dihitung otomatis tanpa validasi unggahan.</p><div class="hrFilters"><select id="hrDimension" aria-label="Dimensi penilaian">'+dimensionOptions()+'</select><select id="hrTask" aria-label="Kegiatan"'+(!['event','mission'].includes(dimension)?' disabled':'')+'><option value="">'+(['event','mission'].includes(dimension)?'Semua kegiatan dalam dimensi':'Judul karya tersedia di tabel')+'</option>'+(['event','mission'].includes(dimension)?[...g].map(([k,v])=>'<option value="'+esc(k)+'"'+(task===k?' selected':'')+'>'+esc(v.title)+'</option>').join(''):'')+'</select><input id="hrSearch" type="search" placeholder="Cari nama, kode Duta atau kegiatan" value="'+esc(search)+'"><select id="hrStatusFilter"><option value="">Semua status tugas</option>'+['pending','approved','revision','rejected'].map(k=>'<option value="'+k+'"'+(status===k?' selected':'')+'>'+label(k)+'</option>').join('')+'</select><label>Dari tanggal laporan (WIB)<input type="date" id="hrFrom" value="'+esc(from)+'"></label><label>Sampai tanggal laporan (WIB)<input type="date" id="hrTo" value="'+esc(to)+'"></label><button type="button" class="btn" data-reset-dates>Reset tanggal</button></div><div id="hrResults"></div></section>';
  }
  if(view===0&&cohort()===8){content='<section class="hrBox"><h2>Prioritas Batch 8: rekap kelulusan</h2><p>Rekap laporan dan poin resmi, cek ketidaksesuaian serta Final Group Project yang perlu diverifikasi. Tidak perlu memvalidasi ulang setiap laporan lama secara massal. Penerbitan dokumen tetap menunggu keputusan akhir admin.</p><div class="hrActions"><button class="btn btn-primary" data-open="2">Lihat pencapaian peserta</button><button class="btn" data-open="3">Rekap kegiatan</button><button class="btn" data-open="4">Persiapan dokumen</button><button class="btn" data-open="5">Jadwal tugas</button></div></section>'+content.replace('Mulai dari laporan yang belum diperiksa','Laporan yang belum diperiksa (jika diperlukan)').replace('1. Validasi bukti tugas','1. Rekap dan tinjau pengecualian');}
- $('#hrPage').innerHTML=content;if(view&&view!==5)results();
+ $('#hrPage').innerHTML=content;if(view===6){const root=$('#hrAwardRoot');root.dataset.scope=team.value;if(team.value==='ALL8')amaAwardMount(root,{active:()=>live&&view===6&&team.value==='ALL8'});else root.textContent='Nominasi lintas tim memerlukan akses semua tim Batch 8. Pilih Semua tim · Batch 8 jika tersedia.';}else if(view&&view!==5)results();
  }
  function matches(r){return amaInReportDates(r,from,to)&&(!dimension||dimensionOf(r)===dimension)&&(!task||missionKey(r)===task)&&(!status||state(r)===status)&&(!search||normStr([r.full_name,r.code,r.activity_title,r.report_category,r.team].join(' ')).includes(normStr(search)))}
  function results(){
@@ -3634,7 +3699,7 @@ function startHR(data,preview=false){
  }
  async function loadDirectory(){const token=++dirToken;try{const {data:roster,error}=await sb.rpc('ama_hr_directory');if(!live||token!==dirToken)return;if(error||!Array.isArray(roster))throw error||Error('Data peserta belum tersedia');dir=roster;dirError=''}catch{if(!live||token!==dirToken)return;dir=null;dirError='Direktori belum termuat. Klik Segarkan data untuk mencoba lagi.'}draw()}
  async function refresh(){if(busy)return;busy=true;$('#hrRefresh').disabled=true;draw();try{const {data:next,error}=await sb.rpc('ama_hr_panel',{op:preview?'hr_read':'read'});if(!live)return;if(error||!Array.isArray(next?.reports))throw error||Error('Laporan belum termuat');data=next;updated=new Date();task='';page=0;await loadDirectory()}catch{if(live)alert('Pembaruan belum berhasil. Data sebelumnya masih ditampilkan. Jika akses dicabut, keluar dari panel.')}finally{busy=false;if(live){$('#hrRefresh').disabled=false;draw()}}}
- $('#hrRefresh').onclick=()=>view===5?loadHRAgenda():refresh();team.onchange=()=>{task='';dimension='';search='';status='';page=0;from='';to='';agendaToken++;agendaMissions=[];draw();if(view===5)loadHRAgenda()};
+ $('#hrRefresh').onclick=()=>view===6?$('#hrAwardRoot [data-award-refresh]')?.click():view===5?loadHRAgenda():refresh();team.onchange=()=>{task='';dimension='';search='';status='';page=0;from='';to='';agendaToken++;agendaMissions=[];draw();if(view===5)loadHRAgenda()};
  main.addEventListener('click',async e=>{
  const n=e.target.closest('[data-hr-tab],[data-open]');if(n){nav(+(n.dataset.hrTab??n.dataset.open));return}
  if(e.target.closest('[data-reset-dates]')){from='';to='';page=0;draw();return;}
