@@ -511,8 +511,8 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
     <button type="button" class="btn" id="btnToggleMaintenance" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;font-weight:800;">Pause Web BA (Maintenance)</button>
     <button type="button" class="btn" id="btnRefreshCloud">Segarkan</button>
     <button type="button" class="btn btn-primary" id="btnPushToSheet">📤 Dorong Semua ke Spreadsheet Master</button>
-    <button type="button" class="btn btn-ok" id="btnExportPsychCsv">📊 Unduh CSV Psikometri (47 Butir)</button>
-    <button type="button" class="btn" id="btnExportCleanCsv">⬇️ Unduh CSV Poin Batch Aktif</button>
+    <button type="button" class="btn btn-ok" id="btnExportPsychCsv">📊 Unduh Excel Psikometri (47 Butir)</button>
+    <button type="button" class="btn" id="btnExportCleanCsv">⬇️ Unduh Excel Poin Batch Aktif</button>
   </div>
 </header>
 
@@ -580,7 +580,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
   <!-- Global Search & Filter Bar -->
   
 <section id="view-home" class="tab-view">
-<div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh CSV<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
+<div class="sheetPJ guidePJ"><details id="tourPJ" open><summary>Mulai dari sini · Panduan singkat</summary><div class="flowPJ"><button data-go="taskrekap">1 · Pilih tugas<small>Tunggu sinkronisasi selesai, lalu pilih batch dan nama kegiatan.</small></button><button data-go="audit">2 · Periksa laporan<small>Cek identitas dan bukti tugas. Diary tidak perlu unggahan.</small></button><button data-go="taskrekap">3 · Unduh Excel<small>Pilih peserta unik untuk rekap atau rincian untuk setiap kiriman.</small></button></div></details></div>
 <div class="sheetPJ"><h2>Ringkasan hari ini</h2><p id="syncPJ">Menunggu data terbaru…</p><div class="flowPJ"><button data-go="taskrekap" id="todayPJ">Rekap tugas</button><button data-go="audit" id="auditPJ">Perlu ditinjau</button><button data-go="missions" id="missionsPJ">Kelola misi</button></div></div>
 <div class="sheetPJ"><h2>Rekap cepat</h2><p>Pilih kegiatan untuk melihat siapa yang sudah melapor. Jumlah laporan bisa lebih besar dari jumlah peserta.</p><div id="quickPJ" class="flowPJ"></div></div></section>
 <section id="view-agenda" class="tab-view hidden sheetPJ"><h2>Jadwal tugas</h2><label>Batch <select id="adminAgendaBatch" class="btn"><option value="8">Batch 8</option><option value="7">Batch 7</option></select></label><div id="adminAgendaRows"></div></section><section id="view-staff" class="tab-view hidden sheetPJ"><h2>Penugasan HR</h2><p>Gunakan email akun terverifikasi milik PJ. Pilih satu divisi atau Semua tim untuk satu batch. PJ dapat merekap tugas dan mengirim catatan. Hanya admin utama yang mengelola misi.</p><form id="staffForm"><input required type="email" placeholder="Email PJ" name="mail"><select name="cohort"><option value="8">Batch 8</option><option value="7">Batch 7</option></select><select name="division"><option value="ALL">Semua tim</option><option>DOPAMINE</option><option>ENDORPHIN</option><option>OXYTOCIN</option><option>SEROTONIN</option></select><button class="btn btn-primary">Beri akses</button></form><div id="staffRows"></div><h2>Catatan PJ terbaru</h2><div id="staffNotes"></div></section><div class="filter-bar" hidden>
@@ -619,7 +619,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
             <option value="ALL">Semua Batch (B7 &amp; B8)</option>
           </select>
           <button type="button" class="btn btn-primary" id="btnCopyReadySheet">Salin Siap Paste ke Google Sheets (Ctrl+V)</button>
-          <button type="button" class="btn" id="btnExportFinalCsv">Unduh CSV Final (.csv)</button>
+          <button type="button" class="btn" id="btnExportFinalCsv">Unduh Excel Final (.xlsx)</button>
         </div>
       </div>
       <div id="gradTeamSummaryBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px;"></div>
@@ -937,8 +937,8 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
       <label>Cari kegiatan <input id="taskRekapSearch" type="search" placeholder="Contoh: Masterclass, Experimental"></label>
       <label>Kegiatan <select id="taskRekapTitle"><option value="">Tarik data live dahulu</option></select></label>
       <label>Dari tanggal laporan (WIB)<input type="date" id="taskRekapFrom"></label><label>Sampai tanggal laporan (WIB)<input type="date" id="taskRekapTo"></label><button type="button" id="taskRekapDateClear" class="btn">Reset tanggal</button>
-       <button type="button" id="btnExportTaskCsv" class="btn btn-primary" disabled>Unduh Daftar Peserta (.csv)</button>
-      <button type="button" id="btnExportTaskDetailCsv" class="btn" disabled>Unduh Detail Laporan (.csv)</button>
+       <button type="button" id="btnExportTaskCsv" class="btn btn-primary" disabled>Unduh Daftar Peserta (.xlsx)</button>
+      <button type="button" id="btnExportTaskDetailCsv" class="btn" disabled>Unduh Detail Laporan (.xlsx)</button>
     </div>
     <p id="taskRekapStatus" role="status" style="font-size:13px;color:var(--ink-secondary);margin:14px 0;"></p>
     <div class="table-wrap"><table>
@@ -1831,31 +1831,83 @@ $('#btnPushToSheet')?.addEventListener('click', async () => {
   showToast(`Selesai mendorong ${count} rekaman Asesmen ke Spreadsheet Master!`);
 });
 
-// Export Clean CSV
+
+// Local, dependency-free XLSX export. User text is always an inline string, never a formula.
+function amaXlsxBytes(headers,rows,sheetName,numericColumns=[]){
+  if(!headers.length||headers.length>16384||rows.length>1048575)throw Error('Jumlah baris atau kolom melebihi batas Excel');
+  const encoder=new TextEncoder(),num=new Set(numericColumns);
+  const xml=s=>String(s).replace(/_x[0-9a-fA-F]{4}_/g,m=>'_x005F_'+m.slice(1)).replace(/[\x00-\x08\x0b-\x0d\x0e-\x1f\ufffe\uffff]/g,c=>'_x'+c.charCodeAt(0).toString(16).padStart(4,'0').toUpperCase()+'_').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const validNumeric=v=>typeof v==='number'?Number.isFinite(v)&&(!Number.isInteger(v)||Number.isSafeInteger(v)):typeof v==='string'&&/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v))&&(!Number.isInteger(Number(v))||Number.isSafeInteger(Number(v)));
+  const cols=headers.map((_,i)=>{let n=i+1,c='';while(n){n--;c=String.fromCharCode(65+n%26)+c;n=Math.floor(n/26)}return c;});
+  const ranges=[headers,...rows], widths=headers.map((h,i)=>{
+    let longest=String(h).length;
+    for(const r of rows){const v=String(r[i]??'');for(const line of v.split(/\r?\n/))longest=Math.max(longest,Math.min(55,line.length));}
+    return Math.max(num.has(i)?10:13,Math.min(48,longest+3));
+  });
+  const cell=(v,i,row)=>{
+    const style=row===1?1:row%2===0?2:3,ref=cols[i]+row;
+    if(v===null||v===undefined||v==='')return '<c r="'+ref+'" s="'+style+'"/>';
+    if(row!==1&&num.has(i)&&validNumeric(v))return '<c r="'+ref+'" s="'+style+'" t="n"><v>'+Number(v)+'</v></c>';
+    const val=String(v);if(val.length>32767)throw Error('Isi sel '+ref+' melebihi 32.767 karakter. Tidak ada data yang dipotong.');
+    return '<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xml(val)+'</t></is></c>';
+  };
+  const sheetRows=ranges.map((r,k)=>{
+    const row=k+1;
+    const lines=Math.max(1,...headers.map((_,i)=>String(r[i]??'').split(/\r\n|\r|\n/).reduce((n,ln)=>n+Math.max(1,Math.ceil(ln.length/Math.max(5,widths[i]-3))),0)));
+    const height=Math.min(409,Math.max(row===1?30:20,lines*16+5));
+    return '<row r="'+row+'" ht="'+height+'" customHeight="1">'+headers.map((_,i)=>cell(r[i],i,row)).join('')+'</row>';
+  }).join('');
+  const prolog='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main', rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const range='A1:'+cols.at(-1)+ranges.length;
+  const sheet=prolog+'<worksheet xmlns="'+ns+'"><dimension ref="'+range+'"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sheetRows+'</sheetData><autoFilter ref="'+range+'"/></worksheet>';
+  const styles=prolog+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><color rgb="FF30273D"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF51366E"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3EDF8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE4DDEB"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1" applyFill="1" applyFont="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyAlignment="1" applyFill="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const safeName=String(sheetName||'Rekap').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').slice(0,31)||'Rekap';
+  const files={
+   '[Content_Types].xml':prolog+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+   '_rels/.rels':prolog+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+   'xl/workbook.xml':prolog+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="'+xml(safeName)+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':prolog+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>',
+   'xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sheet
+  };
+  // ZIP stored entries, CRC32, little-endian ZIP directory. No network or external library.
+  const table=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+  const crc32=b=>{let c=0xffffffff;for(const x of b)c=table[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
+  const parts=[],central=[];let offset=0,centralSize=0;
+  for(const [name,body] of Object.entries(files)){
+    const n=encoder.encode(name),data=encoder.encode(body),crc=crc32(data),local=new Uint8Array(30+n.length),l=new DataView(local.buffer);
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,n.length,true);local.set(n,30);
+    const cd=new Uint8Array(46+n.length),d=new DataView(cd.buffer);
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,n.length,true);d.setUint32(42,offset,true);cd.set(n,46);
+    parts.push(local,data);central.push(cd);offset+=local.length+data.length;centralSize+=cd.length;
+  }
+  const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,central.length,true);e.setUint16(10,central.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+  return [...parts,...central,end];
+}
+function amaDownloadXlsx(headers,rows,filename,sheet,numericColumns){
+  try{
+    const parts=amaXlsxBytes(headers,rows,sheet,numericColumns);
+    const url=URL.createObjectURL(new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');a.href=url;a.download=filename.replace(/\.xlsx$/i,'')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return true;
+  }catch(e){showToast('Excel gagal dibuat: '+(e.message||e));return false;}
+}
+
+// Export clean Excel workbook
 $('#btnExportCleanCsv')?.addEventListener('click', () => {
   const headers = ['AS_ID', 'Nama_Lengkap', 'Email_Terkunci', 'Divisi', 'Kode_Referral', 'Poin_Awal_Sheet', 'Poin_Tambahan_Baru', 'Total_Poin_Akhir', 'Nilai_Huruf', 'Predikat'];
   const rows = buildFinalGraduationRows('7').map(r=>[r.code,r.name,r.email,r.team,r.referral_code,r.official_base_total,r.addPts,r.finalTotal,r.gradeLetter,r.gradStatus]);
-  const csv = [headers, ...rows].map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Rekap_Admin_72_Duta_AMA_Batch7.csv';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  showToast('CSV Rekap 72 Duta berhasil diunduh.');
+  if(amaDownloadXlsx(headers,rows,'Rekap_Admin_72_Duta_AMA_Batch7','Rekap Batch 7',[5,6,7]))showToast('Excel Rekap Batch 7 berhasil diunduh.');
 });
 
 $('#btnRefreshCloud')?.addEventListener('click', () => {if(detailTabs.has(tabNow()))fetchAllLiveSupabaseData(true);else if(['missions','agenda'].includes(tabNow()))loadAdminTrackerMissions();else if(tabNow()==='staff')staff();else{loadOverview();loadAdminTrackerMissions();}});
 
 // V2.2: Initial boot (TIDAK memanggil Supabase GET/POST sebelum admin terautentikasi; renderAllViews dipanggil setelah deklarasi variabel & unlockAdminPanel)
-window.__ADMIN_BUILD_VERSION = 'V2.6.9-HR';
+window.__ADMIN_BUILD_VERSION = 'V2.6.10-HR';
 
 
 
 // Gabungkan otomatis rekaman Psikometri yang ada di `ama_superform_submissions` (extra_meta.is_psychometric)
-// dan tambahkan tombol Unduh CSV Psikometri 47 Butir lengkap!
+// dan tambahkan tombol Unduh Excel Psikometri 47 Butir lengkap!
 $('#btnExportPsychCsv')?.addEventListener('click', () => {
   if (!livePsychRecords.length) {
     showToast('Belum ada data psikometri yang dimuat. Klik "Tarik Data Live Supabase" terlebih dahulu.');
@@ -1903,16 +1955,7 @@ $('#btnExportPsychCsv')?.addEventListener('click', () => {
       ...itemKeys.map(k => items[k] ?? '')
     ];
   });
-  const csv = [headers, ...rows].map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Data_Lengkap_Psikometri_AMA_Batch7_47Butir.csv';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  showToast(`Berhasil mengunduh ${rows.length} baris data Psikometri lengkap (47 butir soal)!`);
+  if(amaDownloadXlsx(headers,rows,'Data_Lengkap_Psikometri_AMA_47Butir','Asesmen',[9,10,11,12,13,14,15,16,...Array.from({length:48},(_,i)=>18+i)]))showToast(`Berhasil mengunduh ${rows.length} baris asesmen dalam Excel.`);
 });
 
 
@@ -2279,7 +2322,7 @@ $('#btnCopyReadySheet')?.addEventListener('click', async () => {
   }
 });
 
-// 1-Click Download Clean CSV Ready for Google Sheets / Excel
+// Export formatted Excel workbook
 $('#btnExportFinalCsv')?.addEventListener('click', () => {
   const batchF = $('#gradBatchFilter')?.value || '8';
   const rows = buildFinalGraduationRows(batchF);
@@ -2288,28 +2331,15 @@ $('#btnExportFinalCsv')?.addEventListener('click', () => {
     'Zoom', 'Misi Wajib', 'Challenge', 'Inisiatif', 'Referral', 'Final Project', 'Poin AMA-BUDDY',
     'Tambahan Tracker Web', 'TOTAL POIN FINAL', 'NILAI HURUF', 'STATUS KELULUSAN', 'Babak 1', 'Babak 2', 'Babak 3', 'Hari Jurnal'
   ];
-  const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [headers.map(csvEsc).join(',')];
-  rows.forEach((r, idx) => {
-    lines.push([
+  const data=rows.map((r,idx)=>[
       idx + 1, r.code, r.name, r.team.split('—')[0].trim(), r.batch_number, r.cohort_status.toUpperCase(),
       r.referral_code, r.email || '-',
       r.base_zoom_pts || 0, r.base_wajib_pts || 0, r.base_challenge_pts || 0, r.base_inisiatif_pts || 0,
       r.base_referral_pts || 0, r.base_final_project_pts || 0, r.base_cohort_pts || 0,
       r.addPts, r.finalTotal, r.gradeLetter, r.gradStatus,
       r.hasPre ? 'SELESAI' : 'BELUM', r.hasMid ? 'SELESAI' : 'BELUM', r.hasPost ? 'SELESAI' : 'BELUM', r.journalDays
-    ].map(csvEsc).join(','));
-  });
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `REKAP_FINAL_PENILAIAN_AMA_BATCH_${batchF}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast(`File CSV Rekap Final (${rows.length} Duta) berhasil diunduh!`);
+    ]);
+  if(amaDownloadXlsx(headers,data,`REKAP_FINAL_PENILAIAN_AMA_BATCH_${batchF}`,'Nilai Akhir',[0,4,8,9,10,11,12,13,14,15,16,22]))showToast(`File Excel Rekap Final (${rows.length} Duta) berhasil diunduh!`);
 });
 
 // Kontrol 3 Tahap Siklus Batch (active -> closed/stop tracker -> alumni)
@@ -3274,12 +3304,6 @@ $('#adminAgendaBatch').addEventListener('change',renderAdminAgenda);
     try { const u = new URL(String(value || '').trim()); return u.protocol === 'https:' ? u.href : ''; }
     catch { return ''; }
   };
-  // Prevent spreadsheet formulas in imported user-entered text.
-  const csvCell = value => {
-    let s = String(value ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,' ');
-    if(/^[\s]*[=+\-@]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g,'""') + '"';
-  };
   const rosterIndex = () => {
     const roster = getMergedAllRoster();
     const byCode = new Map(), byRef = new Map(), byEmail = new Map(), byName = new Map();
@@ -3393,12 +3417,8 @@ $('#adminAgendaBatch').addEventListener('change',renderAdminAgenda);
       return [i+1,person?.batch_number||'',person?.name||last.full_name,person?.code||last.extra_meta?.as_id||'',person?.team||last.team_name,person?.referral_code||last.referral_code,person?.email||'',title,rows.length,wib(first.created_at),wib(last.created_at),safeUrl(last.proof_link),!person?'Identitas perlu diperiksa':key.startsWith('dimension|')?'Laporan dalam dimensi; periksa detail':rows.length>1?'Ada laporan berulang; periksa detail':'Terpetakan'];
     }):chosenRows.map(({person,row},i)=>[i+1,person?.batch_number||'',person?.name||row.full_name,person?.code||row.extra_meta?.as_id||'',person?.team||row.team_name,title,row.report_category,row.activity_title,wib(row.created_at),safeUrl(row.proof_link),row.reflection_text,row.points_awarded,row.id]);
     const dateTag=[$task('taskRekapFrom').value,$task('taskRekapTo').value].join('_');
-    const csv='\uFEFF'+[header,...data].map(row=>row.map(csvCell).join(',')).join('\r\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;
-    a.download='AMA_REKAP_'+(mode==='people'?'PESERTA_':'DETAIL_')+'BATCH_'+batch+'_'+norm(title).replace(/\s+/g,'_').slice(0,65)+(dateTag!=='_'?'_'+dateTag:'')+'.csv';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    showToast('Rekap '+data.length+' baris berhasil diunduh untuk '+title+'.');
+    const filename='AMA_REKAP_'+(mode==='people'?'PESERTA_':'DETAIL_')+'BATCH_'+batch+'_'+norm(title).replace(/\s+/g,'_').slice(0,65)+(dateTag!=='_'?'_'+dateTag:'');
+    if(amaDownloadXlsx(header,data,filename,mode==='people'?'Daftar Peserta':'Detail Laporan',mode==='people'?[0,1,8]:[0,1,11]))showToast('Rekap '+data.length+' baris berhasil diunduh untuk '+title+'.');
   }
   $task('taskRekapBatch').addEventListener('change',render);
   $task('taskRekapDimension').addEventListener('change',()=>{$task('taskRekapTitle').value='';render();});
@@ -3521,21 +3541,21 @@ function startHR(data,preview=false){
  if(from&&to&&from>to){target.innerHTML='<p class="hrHelp">Tanggal awal harus sebelum atau sama dengan tanggal akhir.</p>';return;}
  total=filtered.length;
  const unique=[...new Map(filtered.map(r=>[r.code,r])).values()];
- body='<div class="hrRow"><div><b>'+unique.length+' peserta unik · '+total+' laporan</b><small>Laporan masuk dan poin final memiliki perhitungan berbeda.</small></div><div class="hrActions"><button class="btn" data-export="people"'+(!total?' disabled':'')+'>CSV peserta unik</button><button class="btn btn-primary" data-export="reports"'+(!total?' disabled':'')+'>CSV rincian</button></div></div>';
+ body='<div class="hrRow"><div><b>'+unique.length+' peserta unik · '+total+' laporan</b><small>Laporan masuk dan poin final memiliki perhitungan berbeda.</small></div><div class="hrActions"><button class="btn" data-export="people"'+(!total?' disabled':'')+'>Excel peserta unik</button><button class="btn btn-primary" data-export="reports"'+(!total?' disabled':'')+'>Excel rincian</button></div></div>';
  page=Math.min(page,Math.max(0,Math.ceil(total/25)-1));body+=table(filtered.slice(page*25,(page+1)*25),['Peserta','Tugas','Poin laporan','Status','Tindakan'],r=>'<tr><td><b>'+esc(r.full_name)+'</b><small>'+esc(r.code)+' · '+esc(r.team)+'</small></td><td>'+esc(r.activity_title||r.report_category)+'<small>'+esc(wib(r.created_at))+' WIB'+(r.legacy_link?' · Riwayat lama':'')+'</small></td><td>'+Number(r.points_awarded||0)+'</td><td>'+tag(r)+'</td><td><div class="hrActions">'+evidence(r)+'<button class="btn btn-primary" data-score="'+esc(r.id)+'">Validasi</button><button class="btn" data-note="'+esc(r.id)+'">Catatan ('+Number(r.notes||0)+')</button></div></td></tr>');
  }else{
  const rmap=new Map();for(const r of all()){if(!rmap.has(r.code))rmap.set(r.code,[]);rmap.get(r.code).push(r)}
  let list=people().filter(p=>(!search||normStr([p.full_name,p.code,p.email,p.referral_code].join(' ')).includes(normStr(search)))&&(!dimension&&!task&&!status||(rmap.get(p.code)||[]).some(matches)));
  list=amaSortParticipants(list,sort,'full_name','points');
  total=list.length;page=Math.min(page,Math.max(0,Math.ceil(total/25)-1));
- body=dir?'<div class="hrRow"><b>'+total+' peserta</b><button class="btn btn-primary" data-export="directory">CSV '+(view===4?'persiapan dokumen':'peserta')+'</button></div>':'<p class="hrHelp">'+(dirError||'Memuat peserta…')+'</p>';
+ body=dir?'<div class="hrRow"><b>'+total+' peserta</b><button class="btn btn-primary" data-export="directory">Excel '+(view===4?'persiapan dokumen':'peserta')+'</button></div>':'<p class="hrHelp">'+(dirError||'Memuat peserta…')+'</p>';
  if(view===4)body+='<p class="hrHelp">Ekspor ini untuk persiapan dokumen. Data dapat diurutkan berdasarkan nama atau poin. Template SKPI, nomor surat, dan penandatangan belum dikonfigurasi. Status poin mengikuti view resmi. Kelengkapan Final Group Project dan peran tiap anggota tetap perlu diperiksa sebelum penerbitan.</p>';
  body+=table(list.slice(page*25,(page+1)*25),['Peserta','Divisi','Laporan diperiksa','Poin resmi','Predikat','Status perhitungan'],p=>{const rs=rmap.get(p.code)||[];return '<tr><td><b>'+esc(p.full_name)+'</b><small>'+esc(p.code)+' · '+esc(p.referral_code||'')+'</small>'+(p.account_matched===false?'<small style="color:#92400e">Cek email akun dengan admin</small>':'')+'</td><td>'+esc(p.team)+'</td><td>'+rs.filter(x=>state(x)!=='pending').length+' / '+rs.length+'</td><td>'+(p.points==null?'—':Number(p.points))+'</td><td>'+esc(p.grade||'—')+'</td><td>'+esc(p.calculation_status||'Belum tersedia')+'</td></tr>'});
  }
  footer='<div class="hrPager"><span>'+total+' baris · Halaman '+(page+1)+' / '+Math.max(1,Math.ceil(total/25))+'</span><button class="btn" data-page="-1"'+(!page?' disabled':'')+'>Sebelumnya</button><button class="btn" data-page="1"'+((page+1)*25>=total?' disabled':'')+'>Berikutnya</button></div>';
  target.innerHTML=body+(total?'':'<div class="hrEmpty">Belum ada data yang cocok dengan filter ini.</div>')+footer;
  }
- function exportCsv(kind){
+ function exportXlsx(kind){
  if(from&&to&&from>to)return;
  let rows=all().filter(matches),headers,out;
  if(kind==='directory'){
@@ -3548,7 +3568,8 @@ function startHR(data,preview=false){
  if(kind==='people')rows=[...new Map(rows.slice().reverse().map(r=>[r.code,r])).values()];
  headers=['Kode','Nama','Tim','Batch','Kegiatan','Waktu WIB','Bukti','Poin Laporan','Status Validasi'];out=rows.map(r=>[r.code,r.full_name,r.team,r.batch_number,r.activity_title||r.report_category,wib(r.created_at),/^https:\/\//i.test(r.proof_link)?r.proof_link:'',r.points_awarded,label(state(r))]);
  }
- const cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,"'$&").replace(/"/g,'""')+'"',url=URL.createObjectURL(new Blob(['\ufeff'+[headers,...out].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='AMA_HR_'+kind+'_'+team.value+(kind!=='directory'&&(from||to)?'_'+from+'_'+to:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ const filename='AMA_HR_'+kind+'_'+team.value+(kind!=='directory'&&(from||to)?'_'+from+'_'+to:'');
+ if(amaDownloadXlsx(headers,out,filename,kind==='directory'?(view===4?'Persiapan Dokumen':'Direktori Peserta'):kind==='people'?'Peserta Unik':'Rincian Laporan',kind==='directory'?[3,6]:[3,7]))showToast('Excel '+out.length+' baris berhasil diunduh.');
  }
  async function loadDirectory(){const token=++dirToken;try{const {data:roster,error}=await sb.rpc('ama_hr_directory');if(!live||token!==dirToken)return;if(error||!Array.isArray(roster))throw error||Error('Data peserta belum tersedia');dir=roster;dirError=''}catch{if(!live||token!==dirToken)return;dir=null;dirError='Direktori belum termuat. Klik Segarkan data untuk mencoba lagi.'}draw()}
  async function refresh(){if(busy)return;busy=true;$('#hrRefresh').disabled=true;draw();try{const {data:next,error}=await sb.rpc('ama_hr_panel',{op:preview?'hr_read':'read'});if(!live)return;if(error||!Array.isArray(next?.reports))throw error||Error('Laporan belum termuat');data=next;updated=new Date();task='';page=0;await loadDirectory()}catch{if(live)alert('Pembaruan belum berhasil. Data sebelumnya masih ditampilkan. Jika akses dicabut, keluar dari panel.')}finally{busy=false;if(live){$('#hrRefresh').disabled=false;draw()}}}
@@ -3557,7 +3578,7 @@ function startHR(data,preview=false){
  const n=e.target.closest('[data-hr-tab],[data-open]');if(n){nav(+(n.dataset.hrTab??n.dataset.open));return}
  if(e.target.closest('[data-reset-dates]')){from='';to='';page=0;draw();return;}
  const pg=e.target.closest('[data-page]');if(pg){page+=Number(pg.dataset.page);results();return}
- const dl=e.target.closest('[data-export]');if(dl){exportCsv(dl.dataset.export);return}
+ const dl=e.target.closest('[data-export]');if(dl){exportXlsx(dl.dataset.export);return}
  const grade=e.target.closest('[data-score]');if(grade){const r=data.reports.find(x=>String(x.id)===grade.dataset.score);if(r)openReview(r,out=>{r.review_version=out.version;r.review_decision=out.decision;dir=null;draw();loadDirectory()});return}
  const note=e.target.closest('[data-note]');if(note){const r=data.reports.find(x=>String(x.id)===note.dataset.note);if(!r)return;const memo=prompt('Catatan untuk admin (3–400 karakter)');if(!memo?.trim()||memo.length>400)return;note.disabled=true;try{const {data:out,error}=await sb.rpc('ama_hr_panel',{op:preview?'hr_note':'note',rid:r.id,memo});if(error||!out?.saved)throw error||Error('Belum tersimpan');r.notes=Number(r.notes||0)+1;draw()}catch{alert('Catatan belum tersimpan. Coba lagi.');note.disabled=false}}
  });
@@ -3589,7 +3610,7 @@ function tutorialHR(){
  const steps=[
  ['Selamat datang di ruang PJ','Di sini kamu bisa merekap tugas dan memberi catatan untuk admin. Kamu dapat membuka tutorial ini lagi melalui tombol Buka tutorial.'],
  ['Pilih tim dan tugas','Pilih Semua tim · Batch 8 untuk rekap gabungan empat divisi. Pilih judul kegiatan yang ingin direkap. Klik Segarkan untuk memuat kiriman terbaru.'],
- ['Periksa dan unduh rekap','CSV peserta unik menghitung satu Duta sekali. CSV rincian memuat semua kiriman. Buka Bukti untuk memeriksa tugas, lalu gunakan Catatan jika perlu klarifikasi. Diary tidak memerlukan unggahan.'],
+ ['Periksa dan unduh rekap','Excel peserta unik menghitung satu Duta sekali. Excel rincian memuat semua kiriman. Buka Bukti untuk memeriksa tugas, lalu gunakan Catatan jika perlu klarifikasi. Diary tidak memerlukan unggahan.'],
  ['Selesaikan rekap','Gunakan Jadwal tugas untuk tenggat dan filter tanggal laporan untuk rekap harian. Di Peserta dan Persiapan dokumen, urutkan nama atau poin resmi. Cocokkan selisih dan identitas dengan admin; jangan beri nilai nol hanya karena belum muncul.']];
  function draw(){dialog.querySelector('#hrTutorialStep').textContent='LANGKAH '+(page+1)+' DARI '+steps.length;dialog.querySelector('#hrTutorialTitle').textContent=steps[page][0];dialog.querySelector('#hrTutorialText').textContent=steps[page][1];dialog.querySelector('#hrPrev').disabled=!page;dialog.querySelector('#hrNext').textContent=page===steps.length-1?'Mulai merekap':'Lanjut'}
  const close=()=>{dialog.close();dialog.remove()};
