@@ -504,7 +504,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
         <span>AMA-BUDDY Admin Monitor</span>
         <span class="badge-admin">Panel Audit Pengurus</span>
       </div>
-      <div class="brand-sub" id="syncStatusSub">Menghubungkan ke Supabase (`tbwomssmkbulagtiqjyc`) &amp; Spreadsheet Master...</div>
+      <div id="amaBatch8CutoffHeader" class="brand-sub" style="color:#69448d;font-weight:700">Cut-off Tracker B8 · 28 Des, 21.00 WIB</div><div class="brand-sub" id="syncStatusSub">Menghubungkan ke Supabase (`tbwomssmkbulagtiqjyc`) &amp; Spreadsheet Master...</div>
     </div>
   </div>
   <div class="top-actions">
@@ -698,7 +698,7 @@ body .btn-primary{background:#523473;color:white}body .btn{min-height:39px;borde
         <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-secondary);line-height:1.55;">
           Pilih nomor batch, lalu klik <strong>Stop Pelaporan Tracker</strong> saat masa cut-off nilai sebelum Graduation (nilai terkunci agar aman direkap). Setelah Graduation selesai, klik <strong>Luluskan ke Mode Alumni</strong>.
         </p>
-        <div id="batchStatusSummaryBox" style="background:var(--surface-muted);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;"></div>
+        <p style="margin:0 0 12px;color:#69448d;font-size:13px"><strong>Batch 8:</strong> penutupan otomatis 28 Desember 2026, 21.00 WIB di database. Status cohort Aktif tidak membatalkan cut-off; SoulCheck dan asesmen tetap tersedia.</p><div id="batchStatusSummaryBox" style="background:var(--surface-muted);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;"></div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <label for="lifecycleTargetBatch" style="font-size:12px;font-weight:700;">Pilih Batch:</label>
           <select id="lifecycleTargetBatch" style="padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;font-weight:700;background:#fff;">
@@ -2413,6 +2413,7 @@ $('#btnExportFinalCsv')?.addEventListener('click', () => {
 async function setBatchLifecycleStatus(newStatus) {
   if (!sb) { showToast('Supabase belum terhubung.'); return; }
   const targetBatch = parseInt($('#lifecycleTargetBatch')?.value || '7', 10);
+  if(targetBatch===8 && newStatus==='active' && Date.now()>=Date.parse('2026-12-28T21:00:00+07:00')){showToast('Cut-off otomatis Batch 8 tetap berlaku. Hubungi admin teknis untuk pengecualian resmi.');return;}
   const { error } = await sb.from('ama_ambassador_roster').update({ cohort_status: newStatus }).eq('batch_number', targetBatch);
   if (error) {
     showToast(`Gagal mengubah status Batch ${targetBatch}: ` + error.message);
@@ -3619,7 +3620,7 @@ function startHR(data,preview=false){
  @media(max-width:900px){.hrShell{grid-template-columns:1fr}.hrSide{padding:12px;border-right:0;border-bottom:1px solid #e5dfeb;display:flex;overflow:auto;gap:4px}.hrSide strong,.hrSide small{display:none}.hrSide button{width:auto;white-space:nowrap}.hrContent{padding:18px}.hrMetric{grid-template-columns:repeat(2,1fr)}.hrGrid{grid-template-columns:1fr}.hrFilters{grid-template-columns:1fr}.hrIntro{align-items:start;flex-direction:column}.hrScope{max-width:100%}.hrRow{align-items:start}}
  `;document.head.append(style);
  $('header').innerHTML='<strong>AMA-BUDDY <span style="font-weight:400;color:#9989a6">/ Ruang kerja HR</span></strong><div class="hrActions"><button class="btn" id="hrTutorialOpen">Panduan</button><button class="btn" id="hrRefresh">Segarkan data</button><button class="btn" id="hrExit">Keluar</button></div>';
- main.innerHTML='<div class="hrShell"><nav class="hrSide"><strong>PENGELOLAAN DUTA</strong>'+['Ringkasan','Validasi tugas','Peserta','Rekap kegiatan','Persiapan dokumen','Jadwal tugas','Awarding'].map((t,i)=>'<button data-hr-tab="'+i+'">'+t+'</button>').join('')+'<small>Seluruh pekerjaan tersimpan di Supabase. Gunakan akun pengurus milikmu sendiri.</small></nav><div class="hrContent"><div class="hrIntro"><div><h1 id="hrHeading">Ringkasan</h1><p id="hrSubtitle"></p></div><select class="hrScope" style="max-width:280px" id="hrTeam" aria-label="Cakupan tim"></select></div><div id="hrNotice" role="status" class="hrHelp" style="margin-bottom:18px"></div><div id="hrPage"></div></div></div>';
+ main.innerHTML='<div class="hrShell"><nav class="hrSide"><strong>PENGELOLAAN DUTA</strong>'+['Ringkasan','Validasi tugas','Peserta','Rekap kegiatan','Persiapan dokumen','Jadwal tugas','Awarding'].map((t,i)=>'<button data-hr-tab="'+i+'">'+t+'</button>').join('')+'<small>Seluruh pekerjaan tersimpan di Supabase. Gunakan akun pengurus milikmu sendiri.</small></nav><div class="hrContent"><div class="hrIntro"><div><h1 id="hrHeading">Ringkasan</h1><p id="hrSubtitle"></p></div><select class="hrScope" style="max-width:280px" id="hrTeam" aria-label="Cakupan tim"></select></div><div id="amaBatch8CutoffHR" class="hrHelp" style="color:#69448d;font-weight:700;margin-bottom:10px">Cut-off Tracker Batch 8 · 28 Des, 21.00 WIB. Rekap dan validasi tetap tersedia.</div><div id="hrNotice" role="status" class="hrHelp" style="margin-bottom:18px"></div><div id="hrPage"></div></div></div>';
  $('#hrTutorialOpen').onclick=tutorialHR;
  let live=true;
  $('#hrExit').onclick=async()=>{live=false;main.replaceChildren();await sb.auth.signOut({scope:'local'});location.reload()};
@@ -3757,6 +3758,14 @@ function tutorialHR(){
 const tryHR=document.createElement('button');tryHR.type='button';tryHR.className='btn btn-primary';tryHR.textContent='Coba sebagai PJ';$('.top-actions').prepend(tryHR);
 tryHR.onclick=async()=>{tryHR.disabled=true;try{const {data,error}=await sb.rpc('ama_hr_panel',{op:'hr_read'});if(error||!data?.reports||!data?.scopes?.length){showToast('Akses PJ belum ditugaskan pada akun ini. Cek menu Akses PJ.');return}startHR(data,true)}catch{showToast('Gagal membuka ruang PJ. Coba lagi.')}finally{tryHR.disabled=false}};
 
+function refreshAmaBatch8CutoffNotice(){
+ const closed=Date.now()>=Date.parse('2026-12-28T21:00:00+07:00');
+ const label=closed?'Tracker Batch 8 ditutup · 28 Des 21.00 WIB':'Tracker Batch 8 ditutup otomatis 28 Des · 21.00 WIB';
+ const header=document.getElementById('amaBatch8CutoffHeader');if(header)header.textContent=label;
+ const hr=document.getElementById('amaBatch8CutoffHR');if(hr)hr.textContent=label+'. Rekap dan validasi tetap tersedia.';
+}
+refreshAmaBatch8CutoffNotice();
+setInterval(()=>{if(!document.hidden)refreshAmaBatch8CutoffNotice()},30000);
 initSupabaseAdminAuthGate();
 </script></body>
 </html>
